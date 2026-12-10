@@ -97,6 +97,15 @@ OOM-killer, метрики сняты с последнего чекпойнта
 
 Оба режима включаются флагами `--refine` и `--direct-opt` у `evaluate.py`.
 
+Отдельный стенд сравнивает оптимизаторы на одном и том же старте `cnn_attn` —
+[docs/OPT_COMPARE.md](docs/OPT_COMPARE.md). Коротко: на синтетическом тесте
+(600 примеров) TRF по невязке отклика точнее refine в 14 раз и в 15 раз дешевле
+(NMAE 1.743 % → **0.014 %** за 13 итераций против 0.200 % у refine5), на
+ЭМ-наборах (6×100) все методы выходят на один отклик (R² 0.9996) при 0.17
+с/пример у TRF против 2.82 с у refine. Бюджет refine не спасает: 12 итераций
+дают лишь 0.182 % при 6.18 с/пример, а LM за те же 40 шагов без дообучения
+головы — 0.047 %.
+
 ## Быстрый старт
 
 Нужны Python 3.10+ и ~1 ГБ места. Полный датасет и веса **не нужны** —
@@ -282,6 +291,7 @@ python slides/make_figs.py        # slides/fig/*.svg и *.png из results/
 | [docs/PIDNN.md](docs/PIDNN.md) | физика в функции потерь |
 | [docs/BENCH_FULL_SYNTH.md](docs/BENCH_FULL_SYNTH.md) | протокол полного бенча |
 | [docs/FULL_SYNTH_RESULTS.md](docs/FULL_SYNTH_RESULTS.md) | результаты полного бенча |
+| [docs/OPT_COMPARE.md](docs/OPT_COMPARE.md) | сравнение post-hoc оптимизаторов: refine, TRF, L-BFGS-B, direct |
 | [pipeline/README.md](pipeline/README.md) | подробности пайплайна и CLI |
 | [slides/SLIDES.md](slides/SLIDES.md) | 13 слайдов с постановкой и итогами (Markdown) |
 
