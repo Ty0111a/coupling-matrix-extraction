@@ -104,7 +104,7 @@ def fig_pipeline() -> None:
         ('configs/*.yaml\nмодель · объём · бюджет', 0.2, 3.0),
         ('pipeline.train\nобучение → best.pt', 3.6, 2.9),
         ('pipeline.evaluate\nR², MAE, графики', 6.9, 2.9),
-        ('pipeline.compare\nтаблица прогонов', 10.2, 2.64),
+        ('experiments.compare\nтаблица прогонов', 10.2, 2.64),
     ]
     for txt, bx, bw in steps:
         box(ax, bx, 1.35, bw, 1.05, txt, fs=9.2)
@@ -496,11 +496,11 @@ def _bars(ax, labels, vals, colors, fmt, logy=False, note=None):
 
 
 def fig_bench800k() -> None:
-    """Шесть моделей на одном наборе: 800k train, 200 эпох, одинаковый протокол."""
-    runs = bench_runs()
+    """Пять моделей на одном наборе: 800k train, 200 эпох, одинаковый протокол."""
+    runs = [r for r in bench_runs() if r[0] != 'pidnn']
     labels = [r[0] for r in runs]
     colors = [BENCH_COLORS[r[0]] for r in runs]
-    good = [(l, ev, em) for l, p, ev, em in runs if l != 'pidnn']
+    good = [(l, ev, em) for l, p, ev, em in runs]
     gcolors = [BENCH_COLORS[l] for l, _, _ in good]
 
     fig, axs = plt.subplots(2, 2, figsize=(12.4, 7.0))
@@ -526,9 +526,6 @@ def fig_bench800k() -> None:
     ax.set_ylim(0.95, 1.0)
     ax.set_title('R² на ЭМ-наборе (6000 фильтров)', fontsize=10.5)
 
-    fig.text(0.5, 0.005, 'pidnn вне шкал R²: 0.682 на test и 0.680 на ЭМ; '
-                         'у остальных — 200 эпох, у pidnn 192 (OOM-killer)',
-             ha='center', fontsize=8.5, color=MUT)
     save(fig, 'bench800k')
 
 

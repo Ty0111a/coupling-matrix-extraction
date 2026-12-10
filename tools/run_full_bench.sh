@@ -85,7 +85,7 @@ for m in $MODELS; do
 
     if [ "$m" = "cnn_attn" ]; then
         say "$m: диагностика внимания"
-        "$PY" -m pipeline.diagnose_attn --run "$run" --n 8 \
+        "$PY" -m experiments.diagnose_attn --run "$run" --n 8 \
             > "$OUT/${m}.diagnose.log" 2>&1 || true
     fi
 

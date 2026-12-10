@@ -1,14 +1,15 @@
-"""Private entry point for one protocol job."""
-import json
-import sys
-from pathlib import Path
-import torch
-from .protocol_worker import run_job
+"""Устаревший путь запуска: модуль переехал в `experiments.protocol_worker_cli`.
 
-torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
+Оставлено для совместимости с прежними командами и логами.
+"""
+import runpy
+import warnings
+
+from experiments.protocol_worker_cli import *  # noqa: F401,F403
+
+warnings.warn(
+    'pipeline.protocol_worker_cli переехал в experiments.protocol_worker_cli; прежний путь будет удалён',
+    DeprecationWarning, stacklevel=2)
 
 if __name__ == '__main__':
-    result = Path(run_job(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))))
-    status = json.loads(result.read_text(encoding='utf-8'))['status']
-    sys.exit(0 if status == 'completed' else 1)
+    runpy.run_module('experiments.protocol_worker_cli', run_name='__main__', alter_sys=True)

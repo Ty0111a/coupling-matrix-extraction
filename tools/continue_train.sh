@@ -61,7 +61,7 @@ say "$model: оценка val 20k"
 
 if [ "$model" = "cnn_attn" ]; then
     say "$model: карта внимания после дообучения"
-    "$PY" -m pipeline.diagnose_attn --run "$run" --n 8 --out "$run/attn_cont.png" \
+    "$PY" -m experiments.diagnose_attn --run "$run" --n 8 --out "$run/attn_cont.png" \
         > "$OUT/${model}.diagnose.log" 2>&1 || true
 fi
 

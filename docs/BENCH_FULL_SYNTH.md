@@ -63,7 +63,7 @@ python -m pipeline.evaluate    --run runs/<m>_800k --split cache/synth/val --lim
 Для `cnn_attn` дополнительно снимается карта внимания:
 
 ```bash
-python -m pipeline.diagnose_attn --run runs/cnn_attn_800k --n 8
+python -m experiments.diagnose_attn --run runs/cnn_attn_800k --n 8
 ```
 
 Refinement и direct-opt в этом прогоне **не включаются**: это отдельные режимы
