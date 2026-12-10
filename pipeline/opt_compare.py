@@ -61,8 +61,19 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import case02_reference as ref  # noqa: E402,F401
 
 from . import data, direct_opt, forward as fw, metrics, refine  # noqa: E402
+from .opt_solvers import lhs_starts, solve_lsrtde, solve_starts  # noqa: E402
+from .protocol_objective import Objective  # noqa: E402
 
-METHODS = ('base', 'trf', 'lbfgs', 'direct', 'lm', 'refine')
+#: Методы с бюджетом в шагах/итерациях (прежние таблицы воспроизводятся как есть).
+STEP_METHODS = ('base', 'trf', 'lbfgs', 'direct', 'lm', 'refine')
+
+#: Методы с бюджетом в прямых расчётах отклика и отдельным счётом якобианов.
+BUDGET_METHODS = ('powell', 'lsrtde', 'trf_ms', 'lbfgs_ms', 'powell_ms')
+
+#: Мультистарт: 16 LHS-стартов, бюджет делится поровну (протокол серии).
+MULTISTART = {'trf_ms': 'trf', 'lbfgs_ms': 'lbfgsb', 'powell_ms': 'powell'}
+
+METHODS = STEP_METHODS + BUDGET_METHODS
 
 
 # ---------------------------------------------------------------------------
@@ -200,6 +211,31 @@ def _np_task(i: int):
     return i, z, time.time() - t0, nfev, bool(ok)
 
 
+# --- бюджетный режим: счёт прямых расчётов и якобианов --------------------
+_B = {}
+
+
+def _bgt_init(f_hz, s_in, lo, hi, z0, method, opts):
+    _B.update(f_hz=f_hz, s_in=s_in, lo=lo, hi=hi, z0=z0, method=method, opts=opts)
+
+
+def _bgt_task(i: int):
+    t0 = time.time()
+    o = _B['opts']
+    obj = Objective(_B['f_hz'], _B['s_in'][i], _B['lo'], _B['hi'], o['budget'])
+    seed = int(o['seed']) + i
+    method = _B['method']
+    if method == 'lsrtde':
+        solve_lsrtde(obj, seed=seed, population=o['population'], budget=o['budget'])
+    elif method in MULTISTART:
+        solve_starts(obj, MULTISTART[method], lhs_starts(o['starts'], seed), o['budget'])
+    else:
+        # Одиночный старт от регрессора: тот же старт, что у методов из STEP_METHODS.
+        solve_starts(obj, method, [_B['z0'][i]], o['budget'])
+    z = np.asarray(obj.best_z if obj.best_z is not None else _B['z0'][i], dtype=np.float64)
+    return i, z, time.time() - t0, obj.calls, obj.jac_calls, True
+
+
 # --- refine: отдельный пул, каждому воркеру свой CUDA-контекст -------------
 _R = {}
 
@@ -301,6 +337,9 @@ def run(args) -> int:
     z0_fit = np.clip(z0, -1.0 + 1e-12, 1.0 - 1e-12)
 
     prob = Problem(f_hz, lo, hi)
+    budget_mode = args.method in BUDGET_METHODS
+    # Ключ бюджета для имени файла и таблиц: вызовы в бюджетном режиме, шаги в прежнем.
+    budget_key = int(args.budget) if budget_mode else int(args.steps)
     t_wall = time.time()
 
     if args.method == 'base':
@@ -326,6 +365,14 @@ def run(args) -> int:
                           cfg['train'].get('amp', 'bf16'))) as pool:
             res = _collect(pool.map(_refine_task, tasks, chunksize=1), n,
                            label=f'refine {n}')
+    elif budget_mode:
+        opts = {'budget': int(args.budget), 'starts': int(args.starts),
+                'population': int(args.population), 'seed': int(args.seed)}
+        ctx = mp.get_context('fork')
+        with ctx.Pool(int(args.workers), initializer=_bgt_init,
+                      initargs=(f_hz, s_in, lo, hi, z0_fit, args.method, opts)) as pool:
+            res = _collect(pool.imap_unordered(_bgt_task, range(n), chunksize=1), n,
+                           label=f'{args.method} {n}')
     else:
         opts = {'steps': args.steps, 'x_scale': args.x_scale,
                 'lr': args.lr, 'huber_delta': args.huber_delta}
@@ -335,31 +382,47 @@ def run(args) -> int:
             res = _collect(pool.imap_unordered(_np_task, range(n), chunksize=2), n,
                            label=f'{args.method} {n}')
 
+    calls = jac_calls = None
     if res is not None:
         res.sort(key=lambda r: r[0])
         Z = np.stack([r[1] for r in res])
         sec = np.array([r[2] for r in res], dtype=np.float64)
-        nfev = np.array([r[3] for r in res], dtype=np.int64)
-        ok = np.array([r[4] for r in res], dtype=bool)
+        if budget_mode:
+            calls = np.array([r[3] for r in res], dtype=np.int64)
+            jac_calls = np.array([r[4] for r in res], dtype=np.int64)
+            nfev = calls.copy()
+            ok = np.array([r[5] for r in res], dtype=bool)
+        else:
+            nfev = np.array([r[3] for r in res], dtype=np.int64)
+            ok = np.array([r[4] for r in res], dtype=bool)
     wall = time.time() - t_wall
 
-    row, aux = evaluate(Z, z0, s_in, split, n, lo, hi, prob, method=args.method,
-                        steps=args.steps,
-                   extra={'workers': int(args.workers), 'wall_sec': round(wall, 2),
+    extra = {'workers': int(args.workers), 'wall_sec': round(wall, 2),
                           'sec_per_example': round(float(sec.mean()), 4),
                           'sec_median': round(float(np.median(sec)), 4),
                           'sec_total': round(float(sec.sum()), 1),
                           'nfev_mean': round(float(nfev.mean()), 1),
                           'optimizer_ok': int(ok.sum()),
                           'refine_iters': args.refine_iters if args.method == 'refine' else 0,
-                          'lm_iters': args.lm_iters if args.method == 'refine' else 0})
+                          'lm_iters': args.lm_iters if args.method == 'refine' else 0}
+    if budget_mode:
+        extra.update({'budget_calls': int(args.budget),
+                      'starts': int(args.starts) if args.method in MULTISTART else 1,
+                      'population': int(args.population) if args.method == 'lsrtde' else 0,
+                      'calls_mean': round(float(calls.mean()), 1),
+                      'jacobian_calls_mean': round(float(jac_calls.mean()), 1)})
+    row, aux = evaluate(Z, z0, s_in, split, n, lo, hi, prob, method=args.method,
+                        steps=budget_key, extra=extra)
 
-    out = Path(args.out) if args.out else ROOT / f'out/opt/{split.name}_{args.method}{args.steps}'
+    out = Path(args.out) if args.out else ROOT / f'out/opt/{split.name}_{args.method}{budget_key}'
     out.parent.mkdir(parents=True, exist_ok=True)
     (out.with_suffix('.json')).write_text(json.dumps(row, indent=1, ensure_ascii=False))
     T = data.denorm_targets(Z, lo, hi)
+    fields = {}
+    if calls is not None:
+        fields = {'calls': calls, 'jacobian_calls': jac_calls}
     np.savez(out.with_suffix('.npz'), z=Z, m29=T[:, :29], q=T[:, 29],
-             sec=sec, nfev=nfev, base=base_path.name,
+             sec=sec, nfev=nfev, base=base_path.name, **fields,
              nmae=(aux['nmae'] if aux['nmae'] is not None else np.array([])),
              sse=aux['sse'], ok=aux['ok'])
     print(json.dumps(row, indent=1, ensure_ascii=False), flush=True)
@@ -442,7 +505,12 @@ def main() -> int:
     r = sub.add_parser('run', help='один метод на готовой базе')
     r.add_argument('--base', required=True)
     r.add_argument('--method', required=True, choices=METHODS)
-    r.add_argument('--steps', type=int, default=100, help='бюджет шагов (итераций)')
+    r.add_argument('--steps', type=int, default=100,
+                   help='прежний бюджет шагов/итераций для STEP_METHODS')
+    r.add_argument('--budget', type=int, default=10000,
+                   help='бюджет прямых расчётов отклика для BUDGET_METHODS')
+    r.add_argument('--starts', type=int, default=16, help='LHS-стартов у *_ms')
+    r.add_argument('--population', type=int, default=200, help='начальная популяция L-SRTDE')
     r.add_argument('--workers', type=int, default=16)
     r.add_argument('--limit', type=int, default=None)
     r.add_argument('--out', default=None)

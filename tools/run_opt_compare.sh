@@ -48,6 +48,22 @@ run_one() {  # run_one <base.npz> <tag> <method> <steps>
     fi
 }
 
+run_budget() {  # run_budget <base.npz> <tag> <method> <budget_calls>
+    local base=$1 tag=$2 method=$3 budget=$4
+    local name="${tag}_${method}${budget}"
+    if [ -f "$OUT/$name.json" ] && [ "$FORCE" != "1" ]; then
+        log "skip $name"; return 0
+    fi
+    log "run $name (budget=$budget вызовов, workers=$WORKERS)"
+    if $PY -m pipeline.opt_compare run --base "$base" --method "$method" \
+            --budget "$budget" --workers "$WORKERS" --out "$OUT/$name" \
+            > "$OUT/log_${name}.txt" 2>&1; then
+        log "ok   $name"
+    else
+        log "FAIL $name (см. $OUT/log_${name}.txt)"
+    fi
+}
+
 prepare_one() {  # prepare_one <split> <limit> <out.npz>
     local split=$1 limit=$2 out=$3
     if [ -f "$OUT/$out" ] && [ "$FORCE" != "1" ]; then
@@ -75,6 +91,11 @@ run_one "$OUT/base_synth.npz" synth lm 40          # контроль: стол�
 run_one "$OUT/base_synth.npz" synth refine 5
 run_one "$OUT/base_synth.npz" synth refine 12   # тот же бюджет ~100 шагов ЛМ
 
+# Бюджет в прямых расчётах отклика (методы протокола серии)
+for m in powell lsrtde trf_ms lbfgs_ms powell_ms; do
+    run_budget "$OUT/base_synth.npz" synth "$m" 10000
+done
+
 # --- ЭМ 6x100 ------------------------------------------------------------
 for set in N0_1000 N1_1000 N2_1000 N3_1000 N4_1000 N5_1000; do
     run_one "$OUT/base_em_$set.npz" "em_$set" base 0
@@ -82,6 +103,9 @@ for set in N0_1000 N1_1000 N2_1000 N3_1000 N4_1000 N5_1000; do
         run_one "$OUT/base_em_$set.npz" "em_$set" "$m" 100
     done
     run_one "$OUT/base_em_$set.npz" "em_$set" refine 5
+    for m in powell lsrtde trf_ms lbfgs_ms powell_ms; do
+        run_budget "$OUT/base_em_$set.npz" "em_$set" "$m" 10000
+    done
 done
 
 # --- отчёт --------------------------------------------------------------

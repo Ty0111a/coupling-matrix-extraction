@@ -107,6 +107,10 @@ OOM-killer, метрики сняты с последнего чекпойнта
 дают лишь 0.182 % при 6.18 с/пример, а LM за те же 40 шагов без дообучения
 головы — 0.047 %.
 
+Стенд же содержит и методы с бюджетом в прямых расчётах отклика (по протоколу
+серии): Powell, L-SRTDE и мультистарты TRF/L-BFGS-B/Powell с 16 LHS-стартами.
+Солверы общие со скриптами серий — `pipeline/opt_solvers.py`.
+
 ## Быстрый старт
 
 Нужны Python 3.10+ и ~1 ГБ места. Полный датасет и веса **не нужны** —
@@ -343,7 +347,7 @@ python run_inference.py --input my_data/ --out results/my_data
 | [docs/PIDNN.md](docs/PIDNN.md) | физика в функции потерь |
 | [docs/BENCH_FULL_SYNTH.md](docs/BENCH_FULL_SYNTH.md) | протокол полного бенча |
 | [docs/FULL_SYNTH_RESULTS.md](docs/FULL_SYNTH_RESULTS.md) | результаты полного бенча |
-| [docs/OPT_COMPARE.md](docs/OPT_COMPARE.md) | сравнение post-hoc оптимизаторов: refine, TRF, L-BFGS-B, direct |
+| [docs/OPT_COMPARE.md](docs/OPT_COMPARE.md) | стенд post-hoc оптимизаторов: refine, TRF, L-BFGS-B, Powell, L-SRTDE, direct, мультистарты |
 | [docs/INFERENCE.md](docs/INFERENCE.md) | свои данные: `.s2p` → `cnn_attn` → TRF, флаги и ограничения |
 | [pipeline/README.md](pipeline/README.md) | подробности пайплайна и CLI |
 | [slides/SLIDES.md](slides/SLIDES.md) | 14 слайдов с метриками и итогами (Markdown) |

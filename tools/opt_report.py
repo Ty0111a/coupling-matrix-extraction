@@ -31,10 +31,20 @@ from pipeline import data, metrics  # noqa: E402
 
 DATASETS = ('synth',)   # шумовой synth убран из итогового сравнения
 
-NAME_RE = re.compile(r'^(?P<tag>.+)_(?P<method>base|trf|lbfgs|direct|lm|refine)(?P<steps>\d+)$')
-METHOD_ORDER = ('base', 'trf', 'lbfgs', 'direct', 'lm', 'refine')
+# Порядок альтернатив важен: сначала составные имена (trf_ms), иначе они
+# разберутся как trf + шаги.
+NAME_RE = re.compile(r'^(?P<tag>.+)_(?P<method>powell_ms|trf_ms|lbfgs_ms|refine'
+                     r'|powell|lsrtde|direct|lbfgs|base|trf|lm)(?P<steps>\d+)$')
+METHOD_ORDER = ('base', 'trf', 'lbfgs', 'powell', 'lsrtde',
+                'trf_ms', 'lbfgs_ms', 'powell_ms', 'direct', 'lm', 'refine')
 METHOD_LABEL = {'base': 'база (CNN)', 'trf': 'TRF', 'lbfgs': 'L-BFGS-B',
-                'direct': 'direct (Adam)', 'lm': 'LM (без prior)', 'refine': 'refine'}
+                'direct': 'direct (Adam)', 'lm': 'LM (без prior)', 'refine': 'refine',
+                'powell': 'Powell', 'lsrtde': 'L-SRTDE',
+                'trf_ms': 'TRF (мультистарт)', 'lbfgs_ms': 'L-BFGS-B (мультистарт)',
+                'powell_ms': 'Powell (мультистарт)'}
+
+#: Методы, у которых шаг таблицы — бюджет в прямых расчётах, а не итерации.
+BUDGET_METHODS = ('powell', 'lsrtde', 'trf_ms', 'lbfgs_ms', 'powell_ms')
 
 
 def load_rows(out_dir: Path) -> dict:
@@ -132,7 +142,7 @@ def md_tables(rows: dict) -> str:
               '| Метод | Шагов | R² | \\|S\\|-MAE | фаза, ° | сбоев | с/пример | R² по наборам N0…N5 |',
               '|---|---|---|---|---|---|---|---|']
     for method in METHOD_ORDER:
-        steps = 0 if method == 'base' else (5 if method == 'refine' else 100)
+        steps = _default_steps(method)
         d = em_overall(rows, method, steps)
         if d is None:
             continue
@@ -149,7 +159,11 @@ _EM = {}   # (method, steps) -> сводка по шести ЭМ-наборам
 
 
 def _default_steps(method: str) -> int:
-    return 0 if method == 'base' else (5 if method == 'refine' else 100)
+    if method == 'base':
+        return 0
+    if method in BUDGET_METHODS:
+        return 10000
+    return 5 if method == 'refine' else 100
 
 
 def _em_overall_cached(rows: dict, method: str, steps: int):
@@ -420,7 +434,7 @@ def main() -> int:
         'n_runs': len(rows),
         'synth': table_synth(rows, 'synth'),
         'em': [d for m in METHOD_ORDER
-               for d in [em_overall(rows, m, 0 if m == 'base' else (5 if m == 'refine' else 100))]
+               for d in [em_overall(rows, m, _default_steps(m))]
                if d is not None],
     }
     out_json = ROOT / args.out_json

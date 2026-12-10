@@ -8,9 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import least_squares, minimize
-from scipy.stats import qmc
-from optimizers.LSRTDE import LSRTDE, OptProblem
+from .opt_solvers import lhs_starts, solve_lsrtde, solve_starts
 from . import data, evaluate, metrics
 from .protocol_objective import Objective, StopSearch
 
@@ -114,28 +112,13 @@ def run_job(job):
         if method == 'regressor':
             record['snapshots'] = {str(b): {'z':prediction.tolist(), 'calls':0} for b in (5000,10000)}
         elif method == 'lsrtde':
-            solver = LSRTDE()
-            try:
-                solver.optimize(OptProblem(30,-np.ones(30),np.ones(30),obj.scalar),
-                                np.random.default_rng(derived),10000,4,200,10001)
-            except StopSearch as exc:
-                if str(exc) != 'budget':
-                    raise
+            solve_lsrtde(obj, seed=derived, population=200)
+        elif method.startswith('regressor_'):
+            # Уточнение от регрессора: единственный старт, весь бюджет.
+            solve_starts(obj, method.removeprefix('regressor_'), [np.clip(prediction,-1,1)], 10000)
         else:
-            starts = [np.clip(prediction,-1,1)] if method.startswith('regressor_') else qmc.LatinHypercube(30,seed=derived).random(16)*2-1
-            local = method.removeprefix('regressor_')
-            for z in starts:
-                obj.limit = min(10000, obj.calls + (10000 if method.startswith('regressor_') else 625))
-                try:
-                    if local == 'trf':
-                        least_squares(obj.residual,z,jac=obj.jacobian,method='trf',bounds=(-1,1),
-                                      ftol=1e-10,xtol=1e-10,gtol=1e-10,max_nfev=10000)
-                    else:
-                        minimize(obj.value_grad,z,method='L-BFGS-B',jac=True,bounds=[(-1,1)]*30,
-                                 options={'ftol':1e-12,'gtol':1e-8,'maxls':30,'maxiter':10000})
-                except StopSearch as exc:
-                    if str(exc) == 'deadline':
-                        raise
+            # Мультистарт: 16 LHS-стартов, бюджет делится поровну.
+            solve_starts(obj, method, lhs_starts(16, derived), 10000)
         record['optimization_seconds'] = time.monotonic()-t
         if method != 'regressor':
             progress(obj)
