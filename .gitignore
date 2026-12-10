@@ -10,6 +10,7 @@ __pycache__/
 
 # Данные: в репозитории только демо (data/demo/)
 data/demo_cache/
+data/optimization_test20/
 data/synth/
 data/raw*/
 raw/
