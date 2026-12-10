@@ -112,6 +112,36 @@ OOM-killer, метрики сняты с последнего чекпойнта
 Нужны Python 3.10+ и ~1 ГБ места. Полный датасет и веса **не нужны** —
 демо-набор из 12 файлов уже в репозитории.
 
+### Windows (PowerShell)
+
+Для Windows используйте Python 3.10+ и отдельное виртуальное окружение. В корне
+репозитория выполните:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/setup_windows.ps1
+```
+
+Скрипт создаёт `.venv` и ставит зависимости из `requirements-train.txt`.
+Чтобы проверить чтение демо-данных и кэш без обучения, выполните:
+
+```powershell
+$env:PYTHONUTF8 = '1'
+& .\.venv\Scripts\python.exe tools\build_cache.py --root data\demo\train --out data\demo_cache\train --labels --workers 1 --shard 1000
+& .\.venv\Scripts\python.exe tools\build_cache.py --root data\demo\val --out data\demo_cache\val --labels --workers 1 --shard 1000
+& .\.venv\Scripts\python.exe tools\build_cache.py --root data\demo\test --out data\demo_cache\test --labels --workers 1 --shard 1000
+& .\.venv\Scripts\python.exe tools\case02_reference.py --self-check
+& .\.venv\Scripts\python.exe -m pipeline.physics --self-check
+```
+
+Последняя команда проверяет физическую модель с PyTorch. Запуск `pipeline.train`
+не требуется. Для оценки готовой сети нужен чекпойнт в `weights/` или каталоге
+прогона; в Git хранится только `weights/SHA256SUMS`, сами веса загружаются из
+раздела Releases. По умолчанию PyPI устанавливает CPU-сборку PyTorch; для
+использования NVIDIA GPU установите CUDA-сборку командой из
+[официального селектора PyTorch](https://pytorch.org/get-started/locally/).
+
+На Linux/macOS см. команды ниже.
+
 ```bash
 git clone https://github.com/Ty0111a/coupling-matrix-extraction.git
 cd coupling-matrix-extraction
@@ -307,6 +337,7 @@ python run_inference.py --input my_data/ --out results/my_data
 | [docs/S2P_FORMAT.md](docs/S2P_FORMAT.md) | разбор `.s2p` по полям и ловушки |
 | [docs/COMPUTE.md](docs/COMPUTE.md) | окружение, железо, память, потоки |
 | [docs/WEIGHTS.md](docs/WEIGHTS.md) | чекпойнты, контрольные суммы, запуск |
+| [docs/OPTIMIZATION_PROTOCOL.md](docs/OPTIMIZATION_PROTOCOL.md) | постановка и протокол сравнения оптимизаторов на синтетике и ЭМ-данных |
 | [docs/CNN_RESULTS.md](docs/CNN_RESULTS.md) | базовая CNN: 100k → 200k → 800k |
 | [docs/ATTENTION_RESULTS.md](docs/ATTENTION_RESULTS.md) | варианты головы A и B |
 | [docs/PIDNN.md](docs/PIDNN.md) | физика в функции потерь |
@@ -324,3 +355,19 @@ python run_inference.py --input my_data/ --out results/my_data
 Данные принадлежат организатору кейса, эталонный
 `tools/case02_reference.py` включён без изменений. Подробности —
 [NOTICE.md](NOTICE.md).
+
+## Оптимизация по отклику (Windows)
+
+После подготовки `data/demo_cache/test` и загрузки весов:
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+& .\.venv\Scripts\python.exe -m pipeline.optimize --split data/demo_cache/test --budget 5000 --starts 16 --population 200 --seed 42 --out runs/optimization-demo
+```
+
+Сценарии: регрессор, приложенный LSRTDE и три локальных метода (TRF, L-BFGS-B, Powell), каждый с LHS-стартами и стартом от регрессора. Общая целевая функция — сумма квадратов действительной и мнимой частей невязки S11, S21, S22 на исходной сетке. Параметры нормированы по `stats.npz` и ограничены [-1, 1]; эта область может не содержать реальный фильтр. Регрессор использует собственную сетку, затем оптимизация работает на исходной. Предсказание за пределами границ ограничивается ими. Запись результатов — `results.json`, включая найденные параметры, время, число расчётов и якобианов, метрики при наличии меток.
+
+Бюджет относится к каждому примеру и сценарию отдельно; один расчёт — один вектор параметров на всех частотах. Оценка итоговых метрик и расчёт сети приводятся вне бюджета, локальный якобиан считается отдельно. Локальный многозапуск делит бюджет поровну между стартами, досрочно останавливая каждый при сходимости. LSRTDE требует population >= 4; размер начальной популяции ограничивается бюджетом. Опции `--limit`, `--seed`, `--starts`, `--population` и `--run` позволяют менять эксперимент. Многозапуск и LSRTDE зависят от seed. Для неразмеченного кэша метрики параметров не вычисляются.
+
+Для сравнения нескольких прогонов с бюджетами 5000 и 10000 используйте `tools/summarize_optimization.py` после окончания всех шести прогонов. Он требует одинаковое число примеров и сохраняет медианные кривые лучшего комплексного SSE и сводку. Итоговый независимый пересчёт для метрик записывается в `postprocess_forward_calls`; он не входит в ограничение оптимизации. Число вызовов якобиана фиксируется отдельно, а одинаковые подряд точки повторно не рассчитываются.
