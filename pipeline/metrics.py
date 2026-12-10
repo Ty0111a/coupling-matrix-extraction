@@ -70,19 +70,6 @@ def nmae_percent(m_true: np.ndarray, m_pred: np.ndarray, lo: np.ndarray,
     return float(100.0 * np.mean(err / scale[None, :]))
 
 
-def nmae_per_object(m_true: np.ndarray, m_pred: np.ndarray, lo: np.ndarray,
-                    hi: np.ndarray, ok: np.ndarray, norm: str = 'range') -> np.ndarray:
-    """NMAE по каждому объекту, % (форма (n,)); нормировка как в nmae_percent."""
-    m_true = np.asarray(m_true)
-    m_pred = np.asarray(m_pred)
-    ok = np.asarray(ok, dtype=bool)
-    span = np.maximum(np.asarray(hi) - np.asarray(lo), 1e-12)
-    scale = span if norm == 'range' else span / 2.0
-    out = np.full(len(m_pred), np.nan)
-    out[ok] = 100.0 * np.mean(np.abs(m_pred[ok] - m_true[ok]) / scale[None, :], axis=1)
-    return out
-
-
 def groupwise_nmae_percent(T_true: np.ndarray, T_pred: np.ndarray, lo: np.ndarray,
                            hi: np.ndarray, ok: np.ndarray) -> dict:
     """NMAE по группам параметров, % (нормировка на диапазон, как в статье).

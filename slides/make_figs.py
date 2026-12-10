@@ -496,11 +496,11 @@ def _bars(ax, labels, vals, colors, fmt, logy=False, note=None):
 
 
 def fig_bench800k() -> None:
-    """Пять моделей на одном наборе: 800k train, 200 эпох, одинаковый протокол."""
-    runs = [r for r in bench_runs() if r[0] != 'pidnn']
+    """Шесть моделей на одном наборе: 800k train, 200 эпох, одинаковый протокол."""
+    runs = bench_runs()
     labels = [r[0] for r in runs]
     colors = [BENCH_COLORS[r[0]] for r in runs]
-    good = [(l, ev, em) for l, p, ev, em in runs]
+    good = [(l, ev, em) for l, p, ev, em in runs if l != 'pidnn']
     gcolors = [BENCH_COLORS[l] for l, _, _ in good]
 
     fig, axs = plt.subplots(2, 2, figsize=(12.4, 7.0))
@@ -526,6 +526,9 @@ def fig_bench800k() -> None:
     ax.set_ylim(0.95, 1.0)
     ax.set_title('R² на ЭМ-наборе (6000 фильтров)', fontsize=10.5)
 
+    fig.text(0.5, 0.005, 'pidnn вне шкал R²: 0.682 на test и 0.680 на ЭМ; '
+                         'у остальных — 200 эпох, у pidnn 192 (OOM-killer)',
+             ha='center', fontsize=8.5, color=MUT)
     save(fig, 'bench800k')
 
 
