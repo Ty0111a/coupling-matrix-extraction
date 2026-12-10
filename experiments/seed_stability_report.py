@@ -10,16 +10,14 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from scipy.stats import wilcoxon
 from pipeline.protocol_worker import atomic_json
+from ._common import describe
 
-METHODS=('trf','lbfgsb','lsrtde')
 
 def stats(values):
-    a=np.asarray(values,dtype=float);a=a[np.isfinite(a)]
-    if len(a)==0:
-        return {'n':0}
-    return {'n':len(a),'mean':float(np.mean(a)),'median':float(np.median(a)),'min':float(np.min(a)),
-            'max':float(np.max(a)),'std':float(np.std(a,ddof=1)) if len(a)>1 else None,
-            'iqr':float(np.quantile(a,.75)-np.quantile(a,.25))}
+    """Сводка с межквартильным размахом (как печатал этот отчёт)."""
+    return describe(values, quartiles=True)
+
+METHODS=('trf','lbfgsb','lsrtde')
 
 def summarize(root):
     root=Path(root);manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8'))

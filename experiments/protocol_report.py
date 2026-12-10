@@ -8,19 +8,11 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from pipeline import data, metrics
+from ._common import describe
 from pipeline.protocol_worker import atomic_json
 from tools.build_cache import parse_file
 
 METHODS=('regressor','trf','lbfgsb','lsrtde','regressor_trf','regressor_lbfgsb')
-
-def describe(v):
-    a=np.asarray(v,dtype=float); a=a[np.isfinite(a)]
-    if not len(a):
-        return {'n':0}
-    return {'n':len(a),'mean':float(np.mean(a)),'min':float(np.min(a)),
-            'median':float(np.median(a)),'std':float(np.std(a,ddof=1)) if len(a)>1 else None,
-            'max':float(np.max(a)),'p90':float(np.quantile(a,.9))}
-
 
 def summarize(root):
     root=Path(root)

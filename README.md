@@ -340,6 +340,7 @@ python run_inference.py --input my_data/ --out results/my_data
 | [docs/DATA.md](docs/DATA.md) | данные, формат кэша, сборка, проверка |
 | [docs/S2P_FORMAT.md](docs/S2P_FORMAT.md) | разбор `.s2p` по полям и ловушки |
 | [docs/COMPUTE.md](docs/COMPUTE.md) | окружение, железо, память, потоки |
+| [docs/CODE_LAYOUT.md](docs/CODE_LAYOUT.md) | где что лежит: библиотека в `pipeline`, разовые прогоны в `experiments` |
 | [docs/WEIGHTS.md](docs/WEIGHTS.md) | чекпойнты, контрольные суммы, запуск |
 | [docs/OPTIMIZATION_PROTOCOL.md](docs/OPTIMIZATION_PROTOCOL.md) | постановка и протокол сравнения оптимизаторов на синтетике и ЭМ-данных |
 | [docs/CNN_RESULTS.md](docs/CNN_RESULTS.md) | базовая CNN: 100k → 200k → 800k |

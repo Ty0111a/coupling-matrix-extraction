@@ -9,8 +9,15 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from scipy import stats
 from pipeline import data, metrics
+from ._common import describe as _describe
+from ._common import mdval
+
 from pipeline.protocol_worker import atomic_json
 from tools.build_cache import parse_file
+
+def describe(values):
+    """Сводка с квантилями: отчёт печатает p90 и квартили."""
+    return _describe(values, quartiles=True)
 
 METHODS = ('regressor', 'trf', 'lbfgsb', 'lsrtde', 'regressor_trf', 'regressor_lbfgsb')
 RANDOM = {'trf', 'lbfgsb', 'lsrtde'}
@@ -20,26 +27,12 @@ COLORS = dict(zip(METHODS, ('#8c564b', '#377eb8', '#ff7f00', '#4daf4a', '#984ea3
 SCALARS = ('complex_rmse', 'magnitude_mae', 'phase_mae_deg', 'nmae_percent', 'q_delta', 'q_absolute', 'q_mape_percent', 'boundary_fraction')
 
 
-def describe(values):
-    a = np.asarray(values, dtype=float)
-    a = a[np.isfinite(a)]
-    if not len(a):
-        return {'n':0}
-    return {'n':len(a), 'mean':float(np.mean(a)), 'min':float(np.min(a)), 'median':float(np.median(a)),
-            'std':float(np.std(a, ddof=1)) if len(a)>1 else None, 'max':float(np.max(a)),
-            'p90':float(np.quantile(a,.9)), 'q25':float(np.quantile(a,.25)), 'q75':float(np.quantile(a,.75))}
-
-
 def holm(tests, source, target):
     ordered = sorted((x for x in tests if x[source] is not None), key=lambda x:x[source])
     last = 0.
     for i, x in enumerate(ordered):
         last = max(last, min(1., (len(ordered)-i)*x[source]))
         x[target] = last
-
-
-def mdval(x):
-    return '—' if x is None else f'{x:.6g}'
 
 
 def main():
