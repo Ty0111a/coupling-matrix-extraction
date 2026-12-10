@@ -7,6 +7,8 @@ import warnings
 
 from experiments.time_convergence_estimates import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.time_convergence_estimates переехал в experiments.time_convergence_estimates; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

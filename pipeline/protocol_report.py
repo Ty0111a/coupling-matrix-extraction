@@ -7,6 +7,8 @@ import warnings
 
 from experiments.protocol_report import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.protocol_report переехал в experiments.protocol_report; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

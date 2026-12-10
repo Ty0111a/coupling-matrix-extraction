@@ -7,6 +7,8 @@ import warnings
 
 from experiments.seed_stability_series import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.seed_stability_series переехал в experiments.seed_stability_series; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

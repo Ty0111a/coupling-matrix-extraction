@@ -7,6 +7,8 @@ import warnings
 
 from experiments.local_sensitivity import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.local_sensitivity переехал в experiments.local_sensitivity; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

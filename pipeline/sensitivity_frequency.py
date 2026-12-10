@@ -7,6 +7,8 @@ import warnings
 
 from experiments.sensitivity_frequency import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.sensitivity_frequency переехал в experiments.sensitivity_frequency; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

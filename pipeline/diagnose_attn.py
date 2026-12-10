@@ -7,6 +7,8 @@ import warnings
 
 from experiments.diagnose_attn import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.diagnose_attn переехал в experiments.diagnose_attn; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

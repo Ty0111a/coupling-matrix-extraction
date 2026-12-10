@@ -7,6 +7,8 @@ import warnings
 
 from experiments.protocol_worker_cli import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.protocol_worker_cli переехал в experiments.protocol_worker_cli; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

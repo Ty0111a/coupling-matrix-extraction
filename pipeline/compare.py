@@ -7,6 +7,8 @@ import warnings
 
 from experiments.compare import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.compare переехал в experiments.compare; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

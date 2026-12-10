@@ -7,6 +7,8 @@ import warnings
 
 from experiments.protocol_preflight import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.protocol_preflight переехал в experiments.protocol_preflight; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)

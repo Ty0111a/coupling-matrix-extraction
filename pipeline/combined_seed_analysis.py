@@ -7,6 +7,8 @@ import warnings
 
 from experiments.combined_seed_analysis import *  # noqa: F401,F403
 
+warnings.simplefilter('always', DeprecationWarning)
+
 warnings.warn(
     'pipeline.combined_seed_analysis переехал в experiments.combined_seed_analysis; прежний путь будет удалён',
     DeprecationWarning, stacklevel=2)
