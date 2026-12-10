@@ -1,6 +1,6 @@
 [project]
 name = "coupling-matrix-extraction"
-version = "1.0.0"
+version = "1.2.0"
 description = "Извлечение матрицы связи СВЧ-фильтра обратной нейросетью: данные, модели, метрики"
 readme = "README.md"
 requires-python = ">=3.10"

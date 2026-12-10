@@ -22,6 +22,7 @@ Ku-диапазона: по комплексным S-параметрам вос
 - [Быстрый старт](#быстрый-старт)
 - [Как воспроизвести результаты](#как-воспроизвести-результаты)
 - [Метрики](#метрики)
+- [Свои данные: `cnn_attn` + TRF](#свои-данные-cnn_attn--trf)
 - [Модели](#модели)
 - [Структура репозитория](#структура-репозитория)
 - [Данные и веса](#данные-и-веса)
@@ -213,6 +214,23 @@ python slides/make_figs.py        # slides/fig/*.svg и *.png из results/
 поэтому R² и |S|-MAE — честная проверка метода. Результаты прогонов
 (метрики, история обучения, графики) лежат в `results/<прогон>/`.
 
+## Свои данные: `cnn_attn` + TRF
+
+Чтобы прогнать свои `.s2p`, обучение и разметка не нужны — одна команда:
+
+```bash
+python run_inference.py --input my_data/ --out results/my_data
+```
+
+Скрипт читает каталог Touchstone, предсказывает 30 параметров сетью `cnn_attn`,
+уточняет их TRF по невязке отклика и пишет `params.csv`, `params.json`,
+восстановленные `.s2p` и графики `|S|` до/после. Если в шапке файлов есть M/Q,
+дополнительно считаются NMAE и R² по параметрам, иначе — только отклик.
+
+На синтетическом тесте TRF сжимает ошибку сети с 1.69 % до **0.017 %** NMAE
+(200 примеров, CPU, 8 процессов). Подробности, флаги и ограничения —
+[docs/INFERENCE.md](docs/INFERENCE.md).
+
 ## Модели
 
 Реестр в `pipeline/models.py`; модель подключается классом `@register('имя')`
@@ -295,8 +313,9 @@ python slides/make_figs.py        # slides/fig/*.svg и *.png из results/
 | [docs/BENCH_FULL_SYNTH.md](docs/BENCH_FULL_SYNTH.md) | протокол полного бенча |
 | [docs/FULL_SYNTH_RESULTS.md](docs/FULL_SYNTH_RESULTS.md) | результаты полного бенча |
 | [docs/OPT_COMPARE.md](docs/OPT_COMPARE.md) | сравнение post-hoc оптимизаторов: refine, TRF, L-BFGS-B, direct |
+| [docs/INFERENCE.md](docs/INFERENCE.md) | свои данные: `.s2p` → `cnn_attn` → TRF, флаги и ограничения |
 | [pipeline/README.md](pipeline/README.md) | подробности пайплайна и CLI |
-| [slides/SLIDES.md](slides/SLIDES.md) | 13 слайдов с постановкой и итогами (Markdown) |
+| [slides/SLIDES.md](slides/SLIDES.md) | 14 слайдов с метриками и итогами (Markdown) |
 
 ## Права
 
