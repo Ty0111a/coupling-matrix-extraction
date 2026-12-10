@@ -55,8 +55,14 @@ def parse_file(job):
 
     if params is None:
         return s, f, None, None, Path(path).stem
-    m = np.array([float(params[n]) for n in NAMES], dtype=np.float32)
-    return s, f, m, float(params['Q']), Path(path).stem
+    try:
+        m = np.array([float(params[n]) for n in NAMES], dtype=np.float32)
+        q = float(params['Q'])
+    except KeyError:
+        # Шапка есть, но это не M/Q (например, геометрические параметры
+        # ЭМ-модели: cavity_l*, iris_h*). Значит разметки для этой задачи нет.
+        return s, f, None, None, Path(path).stem
+    return s, f, m, q, Path(path).stem
 
 
 def main():
@@ -78,7 +84,7 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    f_ref, n_freq, n_ok, shard_i = None, 0, 0, 0
+    f_ref, n_freq, n_ok, n_lab, shard_i = None, 0, 0, 0, 0
     buf_s, buf_m, buf_q, buf_ids = [], [], [], []
 
     def flush():
@@ -88,7 +94,7 @@ def main():
         s = np.stack(buf_s)
         tag = f'shard_{shard_i:04d}'
         np.save(out / f'{tag}_s.npy', s)
-        if args.labels:
+        if args.labels and all(x is not None for x in buf_m):
             np.save(out / f'{tag}_m.npy', np.stack(buf_m))
             np.save(out / f'{tag}_q.npy', np.asarray(buf_q, dtype=np.float32))
         (out / f'{tag}_ids.txt').write_text('\n'.join(buf_ids) + '\n')
@@ -108,6 +114,7 @@ def main():
                 f_ref = f
             buf_s.append(s)
             buf_m.append(m)
+            n_lab += int(m is not None)
             buf_q.append(q)
             buf_ids.append(name)
             n_ok += 1
@@ -121,10 +128,13 @@ def main():
         'frequencies_hz': [float(x) for x in f_ref],
         'channels': ['ReS11', 'ImS11', 'ReS21', 'ImS21', 'ReS22', 'ImS22'],
         'params': NAMES,
-        'labels': bool(args.labels),
+        'labels': bool(args.labels and n_lab == n_ok),
         'source': str(args.root),
     }
     (out / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False))
+    if args.labels and n_lab < n_ok:
+        print(f'  внимание: M/Q найдены только в {n_lab} из {n_ok} файлов — '
+              'остальные без разметки', flush=True)
     print(f'готово: {n_ok} примеров, {shard_i} шардов, {int(n_freq)} точек')
 
 
