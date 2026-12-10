@@ -60,9 +60,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import case02_reference as ref  # noqa: E402,F401
 
-from . import data, direct_opt, forward as fw, metrics, refine  # noqa: E402
+from . import data, direct_opt, metrics, refine  # noqa: E402
 from .opt_solvers import lhs_starts, solve_lsrtde, solve_starts  # noqa: E402
 from .protocol_objective import Objective  # noqa: E402
+from .problem import Problem  # noqa: E402
 
 #: Методы с бюджетом в шагах/итерациях (прежние таблицы воспроизводятся как есть).
 STEP_METHODS = ('base', 'trf', 'lbfgs', 'direct', 'lm', 'refine')
@@ -79,65 +80,6 @@ METHODS = STEP_METHODS + BUDGET_METHODS
 # ---------------------------------------------------------------------------
 # целевая функция
 # ---------------------------------------------------------------------------
-class Problem:
-    """Невязка отклика и её производные в пространстве z ∈ [-1,1]^30."""
-
-    def __init__(self, f_hz: np.ndarray, lo: np.ndarray, hi: np.ndarray):
-        self.f_hz = np.asarray(f_hz, dtype=np.float64)
-        self.omg = fw.omega_of(self.f_hz)
-        self.lo = np.asarray(lo, dtype=np.float64)
-        self.hi = np.asarray(hi, dtype=np.float64)
-        self.scale = (self.hi - self.lo) / 2.0          # dx/dz
-        self.cache = None                                # (z, s, j)
-
-    def denorm(self, z: np.ndarray) -> np.ndarray:
-        return (z + 1.0) / 2.0 * (self.hi - self.lo) + self.lo
-
-    def s(self, z: np.ndarray) -> np.ndarray:
-        s, _, _ = fw.forward(self.denorm(np.asarray(z, np.float64))[None], self.omg)
-        return s[0]
-
-    def _eval(self, z: np.ndarray):
-        """S(z) и dS/dz с кэшем на один вызов: scipy зовёт fun и jac на одной z."""
-        z = np.asarray(z, dtype=np.float64)
-        c = self.cache
-        if c is not None and np.array_equal(c[0], z):
-            return c[1], c[2]
-        x = self.denorm(z)[None]
-        s, b, a = fw.forward(x, self.omg)
-        j = fw.jacobian(x, self.omg, b, a)[0]      # dS/dx
-        self.cache = (z.copy(), s[0], j)
-        return s[0], j
-
-    def resvec(self, z: np.ndarray, s_in: np.ndarray) -> np.ndarray:
-        """Re/Im невязки, вектор длины 2·F·3 (формат scipy.least_squares)."""
-        r = self.s(z) - s_in
-        return np.concatenate([r.real.ravel(), r.imag.ravel()])
-
-    def jacmat(self, z: np.ndarray) -> np.ndarray:
-        """dRe/dz и dIm/dz, вектор-строка на каждый отсчёт (для TRF)."""
-        _, j = self._eval(z)
-        j = j * self.scale[None, None, :]          # dS/dx -> dS/dz
-        return np.concatenate([j.real.reshape(-1, 30), j.imag.reshape(-1, 30)], axis=0)
-
-    def fg(self, z: np.ndarray, s_in: np.ndarray):
-        """Половина SSE и её градиент по z (аналитический)."""
-        s, j = self._eval(z)
-        r = s - s_in
-        f = 0.5 * float(np.sum(np.abs(r) ** 2))
-        g = np.einsum('fnp,fn->p', j, np.conj(r)).real * self.scale
-        return f, g
-
-    def mismatch(self, Z: np.ndarray, s_in: np.ndarray, chunk: int = 128) -> np.ndarray:
-        """Σ|S_rec − S_in|² по каждому примеру (память — по чанкам)."""
-        Z = np.asarray(Z, dtype=np.float64)
-        out = np.empty(len(Z))
-        for i in range(0, len(Z), chunk):
-            s, _, _ = fw.forward(self.denorm(Z[i:i + chunk]), self.omg)
-            out[i:i + chunk] = np.sum(np.abs(s - s_in[i:i + chunk]) ** 2, axis=(1, 2))
-        return out
-
-
 # ---------------------------------------------------------------------------
 # отдельные методы
 # ---------------------------------------------------------------------------

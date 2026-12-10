@@ -1,17 +1,26 @@
-"""Protocol objective: hard call budget, deadline, checkpoint and timing."""
+"""Бюджетный слой поверх невязки: жёсткий лимит вызовов, дедлайн, срезы, время.
+
+Математика (S(z) и dS/dz) живёт в `pipeline/problem.py`; здесь только учёт:
+сколько прямых расчётов и якобианов сделано, сколько времени заняло, где лучшая
+точка и что попало в срез на 5000/10000 вызовов.
+"""
 import time
+
 import numpy as np
-from . import forward
+
+from .problem import Problem
+
 
 class StopSearch(Exception):
     pass
 
+
 class Objective:
     def __init__(self, frequency, target, lo, hi, budget=10000, deadline=float('inf'), on_progress=None):
-        self.omega = forward.omega_of(frequency)
+        self.prob = Problem(frequency, lo, hi)
         self.target = np.asarray(target)
-        self.lo = np.asarray(lo, dtype=float)
-        self.scale = (np.asarray(hi, dtype=float) - self.lo) / 2
+        self.lo = self.prob.lo
+        self.scale = self.prob.scale
         if np.any(self.scale <= 0) or self.lo[-1] <= 0:
             raise ValueError('Invalid parameter bounds')
         self.budget = budget
@@ -21,7 +30,7 @@ class Objective:
         self.calls = self.requests = self.cache_hits = self.jac_calls = 0
         self.forward_seconds = self.jac_seconds = 0.0
         self.best_loss = float('inf')
-        self.best_z = self.last_z = self.last_res = self.last_b = self.last_a = None
+        self.best_z = self.last_z = self.last_res = None
         self.trace = []
         self.snapshots = {}
 
@@ -36,23 +45,23 @@ class Objective:
         if self.calls >= self.limit:
             raise StopSearch('budget')
         self.calls += 1
-        x = self.lo + (z + 1) * self.scale
         t = time.monotonic()
         try:
-            s, b, a = forward.forward(x[None, :], self.omega)
+            s = self.prob.s_of(z)
         finally:
             self.forward_seconds += time.monotonic() - t
-        d = s[0] - self.target
+        d = s - self.target
         r = np.r_[d.real.ravel(), d.imag.ravel()]
         loss = float(r @ r)
         if not np.isfinite(loss):
             raise ValueError('Non-finite forward response')
         if loss < self.best_loss:
             self.best_loss, self.best_z = loss, z.copy()
-        self.last_z, self.last_res, self.last_b, self.last_a = z.copy(), r, b, a
+        self.last_z, self.last_res = z.copy(), r
         self.trace.append([self.calls, self.best_loss])
         if self.calls in (5000, 10000):
-            self.snapshots[str(self.calls)] = {'calls': self.calls, 'loss': self.best_loss, 'z': self.best_z.tolist()}
+            self.snapshots[str(self.calls)] = {'calls': self.calls, 'loss': self.best_loss,
+                                               'z': self.best_z.tolist()}
         if self.on_progress and (self.calls % 100 == 0 or self.calls in (5000, 10000)):
             self.on_progress(self)
         return r
@@ -61,11 +70,10 @@ class Objective:
         self.residual(z)
         if time.monotonic() >= self.deadline:
             raise StopSearch('deadline')
-        x = self.lo + (z + 1) * self.scale
         self.jac_calls += 1
         t = time.monotonic()
         try:
-            j = forward.jacobian(x[None, :], self.omega, self.last_b, self.last_a)[0] * self.scale
+            j = self.prob.j_of(z) * self.scale
         finally:
             self.jac_seconds += time.monotonic() - t
         return np.concatenate([j.real.reshape(-1, 30), j.imag.reshape(-1, 30)])
