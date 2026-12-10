@@ -275,6 +275,11 @@ def main() -> int:
         'mismatch_before_mean': float(np.mean(mismatch_before)),
         'mismatch_after_mean': float(np.mean(mismatch_after)),
     }
+    if summary['r2'] is None:
+        # R² не определён: один пример (нет разброса по выборке) или ни одного
+        # успешного восстановления. M/Q, |S|-MAE и невязки при этом посчитаны.
+        summary['r2_note'] = ('нет успешных восстановлений' if summary['n_ok'] == 0
+                              else 'нужно ≥2 разных отклика: R² не определён')
     if has_labels:
         M_true = data.m29_to_m14(M29)
         summary.update(metrics.parameter_metrics(M_true, M14, Q_true, q, rec_ok))
@@ -339,10 +344,16 @@ def main() -> int:
 
     print()
     print(f'готово за {time.time() - t_start:.1f} с: {out_dir}')
-    print(f'  R² {summary["r2"]:.5f}  |S|-MAE {summary["magnitude_mae"]:.3e}  '
-          f'невязка {summary["mismatch_before_mean"]:.3e} -> '
-          f'{summary["mismatch_after_mean"]:.3e}')
-    if has_labels:
+    mae_s = 'n/a' if summary['magnitude_mae'] is None else f"{summary['magnitude_mae']:.3e}"
+    if summary['r2'] is None:
+        print(f'  {summary["r2_note"]}  |S|-MAE {mae_s}  '
+              f'невязка {summary["mismatch_before_mean"]:.3e} -> '
+              f'{summary["mismatch_after_mean"]:.3e}')
+    else:
+        print(f'  R² {summary["r2"]:.5f}  |S|-MAE {mae_s}  '
+              f'невязка {summary["mismatch_before_mean"]:.3e} -> '
+              f'{summary["mismatch_after_mean"]:.3e}')
+    if has_labels and summary.get('nmae_percent') is not None:
         print(f'  NMAE {summary["nmae_before_percent"]:.3f} % (сеть) -> '
               f'{summary["nmae_percent"]:.3f} % (после TRF)')
     return 0
