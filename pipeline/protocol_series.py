@@ -11,8 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # Apply thread limits before importing NumPy or SciPy.
-for _name in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
-    os.environ[_name] = '1'
+from . import _threads  # noqa: F401
 from .protocol_worker import atomic_json
 
 METHODS = ('regressor','trf','lbfgsb','lsrtde','regressor_trf','regressor_lbfgsb')
@@ -31,14 +30,17 @@ def select_files(synth, em, excluded):
     import numpy as np
     rng=np.random.default_rng(20261210)
     files=sorted(p for p in synth.glob('*.s2p') if p.name not in excluded)
-    if len(files)<30: raise ValueError('Synthetic test requires 30 non-pilot files')
+    if len(files)<30:
+        raise ValueError('Synthetic test requires 30 non-pilot files')
     chosen=[files[i] for i in rng.choice(len(files),30,replace=False)]
     groups=[]
     for i in range(6):
         dirs=sorted(em.glob(f'*_N{i}_1000'))
-        if len(dirs)!=1: raise ValueError(f'Expected one directory for N{i}')
+        if len(dirs)!=1:
+            raise ValueError(f'Expected one directory for N{i}')
         paths=sorted(dirs[0].glob('*.s2p'))
-        if len(paths)<2: raise ValueError(f'N{i}: too few files')
+        if len(paths)<2:
+            raise ValueError(f'N{i}: too few files')
         groups.append([paths[j] for j in rng.choice(len(paths),2,replace=False)])
     return [('synthetic','test',str(p),i) for i,p in enumerate(chosen)] + [
         ('em',f'N{i}',str(groups[i][r]),r*6+i) for r in range(2) for i in range(6)]
@@ -68,7 +70,8 @@ def main():
     calibration=[]
     for directory in (args.synth.resolve(), sorted(args.em.resolve().glob('*_N0_1000'))[0]):
         candidates=[p for p in sorted(directory.glob('*.s2p')) if p.resolve() not in selected_paths and p.name not in excluded]
-        if not candidates: raise ValueError('No independent preflight examples')
+        if not candidates:
+            raise ValueError('No independent preflight examples')
         calibration.append(candidates[0])
     from .protocol_preflight import run_checks
     try:
@@ -87,15 +90,19 @@ def main():
     selected_em=[x for x in selected if x[0]=='em']
     provisional=[]
     for i in range(max(len(selected_syn),len(selected_em))):
-        if i<len(selected_em): provisional.append(selected_em[i])
-        if i<len(selected_syn): provisional.append(selected_syn[i])
+        if i<len(selected_em):
+            provisional.append(selected_em[i])
+        if i<len(selected_syn):
+            provisional.append(selected_syn[i])
     predicted=0.0; accepted=[]
     for item in provisional:
         duration=estimated[item[0]]
-        if predicted+duration>max(0,work_deadline-time.monotonic()): break
+        if predicted+duration>max(0,work_deadline-time.monotonic()):
+            break
         accepted.append(item); predicted+=duration
     selected=accepted
-    if not selected: raise TimeoutError('Calibration indicates no complete sample fits in available time')
+    if not selected:
+        raise TimeoutError('Calibration indicates no complete sample fits in available time')
     atomic_json(out/'preflight.json',{'checks':checks,'estimate_seconds_per_sample':estimated,
                                       'estimated_total_seconds':predicted,'elapsed_seconds':time.monotonic()-start,
                                       'selection_count':len(selected),'note':'Approximate; not a runtime guarantee.'})
@@ -112,8 +119,10 @@ def main():
     em=[x for x in selected if x[0]=='em']
     ordered=[]
     for i in range(max(len(syn),len(em))):
-        if i<len(em): ordered.append(em[i])
-        if i<len(syn): ordered.append(syn[i])
+        if i<len(em):
+            ordered.append(em[i])
+        if i<len(syn):
+            ordered.append(syn[i])
     for d,g,f,seed in ordered:
         for method in METHODS:
             name=f'{d}_{g}_{seed:02}_{method}'
@@ -150,8 +159,10 @@ def main():
             if now>=end-20:
                 for p,stream,job in active:
                     p.kill()
-                    try: p.wait(timeout=2)
-                    except subprocess.TimeoutExpired: pass
+                    try:
+                        p.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
                     stream.close()
                     path=Path(job['log'])
                     try:
@@ -163,7 +174,8 @@ def main():
                     atomic_json(path,state)
                 active=[]
                 break
-            if now>=work_deadline and not active: break
+            if now>=work_deadline and not active:
+                break
             time.sleep(.2)
         for _,job in tasks:
             atomic_json(job['log'],{'job':job,'status':'not_started'})
@@ -174,7 +186,8 @@ def main():
     remaining=end-time.monotonic()
     if remaining>2:
         proc=subprocess.Popen([sys.executable,'-m','pipeline.protocol_report',str(out)],cwd=ROOT,env=env)
-        try: proc.wait(timeout=max(1,remaining-1))
+        try:
+            proc.wait(timeout=max(1,remaining-1))
         except subprocess.TimeoutExpired:
             proc.kill(); proc.wait()
     atomic_json(out/'series.json',{'elapsed_seconds':time.monotonic()-start,'planned':len(selected)*6,

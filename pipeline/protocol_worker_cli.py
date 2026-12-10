@@ -3,10 +3,10 @@ import json
 import sys
 from pathlib import Path
 import torch
+from .protocol_worker import run_job
 
 torch.set_num_threads(1)
 torch.set_num_interop_threads(1)
-from .protocol_worker import run_job
 
 if __name__ == '__main__':
     result = Path(run_job(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))))

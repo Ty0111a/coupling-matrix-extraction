@@ -23,7 +23,8 @@ SCALARS = ('complex_rmse', 'magnitude_mae', 'phase_mae_deg', 'nmae_percent', 'q_
 def describe(values):
     a = np.asarray(values, dtype=float)
     a = a[np.isfinite(a)]
-    if not len(a): return {'n':0}
+    if not len(a):
+        return {'n':0}
     return {'n':len(a), 'mean':float(np.mean(a)), 'min':float(np.min(a)), 'median':float(np.median(a)),
             'std':float(np.std(a, ddof=1)) if len(a)>1 else None, 'max':float(np.max(a)),
             'p90':float(np.quantile(a,.9)), 'q25':float(np.quantile(a,.25)), 'q75':float(np.quantile(a,.75))}
@@ -53,11 +54,13 @@ def main():
     rec = {}
     for link in manifest['original_logs']:
         entry = json.loads(Path(link['path']).read_text(encoding='utf-8'))
-        if entry['status'] != 'completed': raise ValueError(f'Original incomplete: {link["path"]}')
+        if entry['status'] != 'completed':
+            raise ValueError(f'Original incomplete: {link["path"]}')
         rec.setdefault((entry['job']['file'], entry['job']['method']), []).append(entry)
     for path in (root/'jobs').glob('*.json'):
         entry = json.loads(path.read_text(encoding='utf-8'))
-        if entry['status'] != 'completed': raise ValueError(f'Incomplete: {path}')
+        if entry['status'] != 'completed':
+            raise ValueError(f'Incomplete: {path}')
         rec.setdefault((entry['job']['file'], entry['job']['method']), []).append(entry)
     samples = manifest['selection']
     for sample in samples:
@@ -85,20 +88,24 @@ def main():
                        'seed_rmse_stats':describe([m['complex_rmse'] for m in ms]), 'metrics':{}}
                 for field in SCALARS:
                     v = [m[field] for m in ms if field in m]
-                    if v: row['metrics'][field] = float(np.median(v))
+                    if v:
+                        row['metrics'][field] = float(np.median(v))
                 for c in ('s11','s21','s22'):
                     for field in ('complex_rmse','magnitude_mae','phase_mae_deg'):
                         row['metrics'][f'{c}_{field}'] = float(np.median([m['channels'][c][field] for m in ms]))
                 for g in ('diagonal','near','cross','ports'):
                     v = [m['groups'][g] for m in ms if 'groups' in m and g in m['groups']]
-                    if v: row['metrics'][f'group_{g}'] = float(np.median(v))
+                    if v:
+                        row['metrics'][f'group_{g}'] = float(np.median(v))
                 for field in ('signed_errors','absolute_errors'):
                     v = [m[field] for m in ms if field in m]
-                    if v: row['metrics'][field] = np.median(np.asarray(v),axis=0).tolist()
+                    if v:
+                        row['metrics'][field] = np.median(np.asarray(v),axis=0).tolist()
                 row['snapshot_calls'] = float(np.median([x['calls'] for x in snaps]))
                 for field in ('elapsed_seconds','optimization_seconds','inference_seconds','forward_seconds','jacobian_seconds','jacobian_calls','forward_calls'):
                     v = [e[field] for e in entries if e.get(field) is not None]
-                    if v: row[field] = float(np.median(v))
+                    if v:
+                        row[field] = float(np.median(v))
                 rows.append(row)
     # A true S-parameter response is chosen from the median-RMSE seed for dataset R2.
     for dataset in ('synthetic','em'):
@@ -153,7 +160,8 @@ def main():
                                'median_difference':obs,'bootstrap_ci95':np.quantile(boot,[.025,.975]).tolist(),
                                'wilcoxon_stat':float(w.statistic) if w else 0.,'wilcoxon_p':float(w.pvalue) if w else 1.,
                                'mww_stat':float(u.statistic),'mww_p':float(u.pvalue),'sign_p':psign,'permutation_p':float(pp)})
-        for name in ('wilcoxon','mww','sign','permutation'): holm(family,name+'_p',name+'_holm')
+        for name in ('wilcoxon','mww','sign','permutation'):
+            holm(family,name+'_p',name+'_holm')
         output['tests'].extend(family)
     atomic_json(out/'summary.json',output)
     for dataset in ('synthetic','em'):
@@ -169,10 +177,12 @@ def main():
                     if method=='regressor':
                         seed_curves.append(np.full(len(grid),snapshot['complex_rmse']));continue
                     trace=np.asarray(e.get('trace',[]))
-                    if len(trace)==0: continue
+                    if len(trace)==0:
+                        continue
                     idx=np.searchsorted(trace[:,0],grid,side='right')-1
                     seed_curves.append(np.where(idx>=0,np.sqrt(trace[np.maximum(idx,0),1]/(3*len(snapshot['predicted_s6']))),np.nan))
-                if len(seed_curves)==len(entries):curves.append(np.nanmedian(seed_curves,axis=0))
+                if len(seed_curves)==len(entries):
+                    curves.append(np.nanmedian(seed_curves,axis=0))
             if curves:
                 a=np.asarray(curves);ax.plot(grid,np.nanmedian(a,axis=0),color=COLORS[method],label=LABELS[method]);ax.fill_between(grid,np.nanquantile(a,.25,axis=0),np.nanquantile(a,.75,axis=0),color=COLORS[method],alpha=.08)
         ax.set(xscale='log',yscale='log',xlabel='Forward calls',ylabel='Complex RMSE',title=f'{dataset}: median over seeds, then filters; bands: filter IQR');ax.grid(alpha=.25);ax.legend(fontsize=8);fig.savefig(out/f'convergence_{dataset}.png',dpi=150);plt.close(fig)
@@ -202,7 +212,8 @@ def main():
         for m in METHODS:
             x=output['summaries'][f'{d}:10000:{m}'];lines.append(f"| {d} | {LABELS[m]} | {mdval(x['elapsed_seconds'].get('median'))} | {mdval(x['optimization_seconds'].get('median'))} | {mdval(x['inference_seconds'].get('median'))} |")
     lines+=['','## Критерий Фридмана','','| Набор | Срез | n | χ² | p χ² | p перестановочный |','|---|---:|---:|---:|---:|---:|']
-    for x in output['friedman']:lines.append(f"| {x['dataset']} | {x['budget']} | {x['n_filters']} | {mdval(x['chi2'])} | {mdval(x['p_chi2'])} | {mdval(x['p_permutation'])} |")
+    for x in output['friedman']:
+        lines.append(f"| {x['dataset']} | {x['budget']} | {x['n_filters']} | {mdval(x['chi2'])} | {mdval(x['p_chi2'])} | {mdval(x['p_permutation'])} |")
     lines+=['','## Попарные сравнения','','Двусторонний парный Уилкоксон, критерий знаков и парный перестановочный критерий для медианы. MWW приведён только для сопоставления: он не учитывает парность. Holm отдельно для каждого критерия и набора: 30 сравнений (15 пар × 2 среза). Интервал — 95% бутстреп фильтров для медианной разницы A−B. Минимальное p перестановочного теста: 1/20000. Малые различия порядка численной точности могут быть статистически значимыми, но не практически существенными.','','| Набор | Срез | A | B | n | A/B/ничьи | Медиана A−B | 95% ИД | Уилкоксон Holm | Знаков Holm | Перест. Holm | MWW Holm |','|---|---:|---|---|---:|---|---:|---|---:|---:|---:|---:|']
     for x in output['tests']:
         ci=x['bootstrap_ci95'];lines.append(f"| {x['dataset']} | {x['budget']} | {LABELS[x['a']]} | {LABELS[x['b']]} | {x['n']} | {x['wins_a']}/{x['wins_b']}/{x['ties']} | {mdval(x['median_difference'])} | [{mdval(ci[0])}; {mdval(ci[1])}] | {mdval(x['wilcoxon_holm'])} | {mdval(x['sign_holm'])} | {mdval(x['permutation_holm'])} | {mdval(x['mww_holm'])} |")
@@ -210,4 +221,5 @@ def main():
     (out/'report.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps({'filters':len(samples),'rows':len(rows),'tests':len(output['tests']),'output':str(out)}))
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()

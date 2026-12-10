@@ -19,7 +19,8 @@ METHODS=('rms_trapezoid','rms_points','mean_trapezoid','mean_points')
 
 
 def metrics(j,f):
-    if j.shape!=(len(f),3,30) or len(f)<2 or np.any(np.diff(f)<=0):raise ValueError('Bad Jacobian or frequency grid')
+    if j.shape!=(len(f),3,30) or len(f)<2 or np.any(np.diff(f)<=0):
+        raise ValueError('Bad Jacobian or frequency grid')
     mag=np.abs(j);span=f[-1]-f[0]
     return {'rms_trapezoid':np.sqrt(np.mean(np.trapezoid(mag**2,x=f,axis=0)/span,axis=0)),
             'rms_points':np.sqrt(np.mean(mag**2,axis=(0,1))),
@@ -30,21 +31,25 @@ def metrics(j,f):
 def sha(path):
     h=hashlib.sha256()
     with open(path,'rb') as f:
-        for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+        for b in iter(lambda:f.read(1024*1024),b''):
+            h.update(b)
     return h.hexdigest()
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--source',type=Path,required=True);p.add_argument('--out',type=Path,required=True);args=p.parse_args()
     source=args.source.resolve();out=args.out.resolve();src=json.loads((source/'summary.json').read_text(encoding='utf-8'));names=src['parameters'];groups=np.array(src['groups'])
-    if len(src['filters'])!=26 or len(names)!=30:raise ValueError('Unexpected source sample')
+    if len(src['filters'])!=26 or len(names)!=30:
+        raise ValueError('Unexpected source sample')
     out.mkdir(parents=True,exist_ok=False);begin=time.monotonic();started=datetime.now(timezone.utc).isoformat();rows=[]
     for r in src['filters']:
         path=Path(r['jacobian_file'])
         with np.load(path) as a:
             j=a['jacobian_dS_dz'];f=a['frequency_hz'];m=metrics(j,f)
-            if not np.allclose(m['rms_trapezoid'],a['overall_rms'],rtol=1e-12,atol=1e-14):raise ValueError(f'Original RMS mismatch: {path}')
-            if np.any(m['mean_trapezoid']>m['rms_trapezoid']+1e-12) or np.any(m['mean_points']>m['rms_points']+1e-12):raise ValueError('Mean must not exceed RMS under matching weights')
+            if not np.allclose(m['rms_trapezoid'],a['overall_rms'],rtol=1e-12,atol=1e-14):
+                raise ValueError(f'Original RMS mismatch: {path}')
+            if np.any(m['mean_trapezoid']>m['rms_trapezoid']+1e-12) or np.any(m['mean_points']>m['rms_points']+1e-12):
+                raise ValueError('Mean must not exceed RMS under matching weights')
             delta=np.diff(f);spacing_variation=float((delta.max()-delta.min())/np.mean(delta))
         group_rms={kind:{g:float(np.sqrt(np.mean(v[groups==g]**2))) for g in GROUPS} for kind,v in m.items()}
         group_mean={kind:{g:float(np.mean(v[groups==g])) for g in GROUPS} for kind,v in m.items()}
@@ -58,12 +63,14 @@ def main():
     with (out/'parameter_metrics.csv').open('w',encoding='utf-8-sig',newline='') as stream:
         w=csv.writer(stream);w.writerow(['dataset','filter_id','filter_group','parameter','parameter_group',*METHODS])
         for r in rows:
-            for i,name in enumerate(names):w.writerow([r['dataset'],r['id'],r['group'],name,groups[i],*[r['parameter_metrics'][k][i] for k in METHODS]])
+            for i,name in enumerate(names):
+                w.writerow([r['dataset'],r['id'],r['group'],name,groups[i],*[r['parameter_metrics'][k][i] for k in METHODS]])
     with (out/'group_metrics.csv').open('w',encoding='utf-8-sig',newline='') as stream:
         w=csv.writer(stream);w.writerow(['dataset','filter_id','filter_group','parameter_group','aggregation',*METHODS])
         for r in rows:
             for g in GROUPS:
-                for agg in ('group_rms','group_mean'):w.writerow([r['dataset'],r['id'],r['group'],g,agg,*[r[agg][k][g] for k in METHODS]])
+                for agg in ('group_rms','group_mean'):
+                    w.writerow([r['dataset'],r['id'],r['group'],g,agg,*[r[agg][k][g] for k in METHODS]])
     fig,axes=plt.subplots(1,2,figsize=(14,5.5),layout='constrained')
     for ax,dataset in zip(axes,('synthetic','em')):
         subset=[x for x in rows if x['dataset']==dataset];ag={}
@@ -78,7 +85,8 @@ def main():
                               'mean_points_median_group_mean':float(np.median(c)), 'ratio_of_medians':float(np.median(b)/np.median(a)),
                               'median_within_filter_ratio':float(np.median(b/a))}
         source_ag=src['datasets'][dataset]
-        if not np.allclose(ag['rms_trapezoid']['median'],source_ag['median_parameter_rms'],rtol=1e-12,atol=1e-14):raise ValueError('Original aggregate differs')
+        if not np.allclose(ag['rms_trapezoid']['median'],source_ag['median_parameter_rms'],rtol=1e-12,atol=1e-14):
+            raise ValueError('Original aggregate differs')
         rmse_spacing=np.array(ag['rms_points']['median'])/np.array(ag['rms_trapezoid']['median'])-1
         mean_spacing=np.array(ag['mean_points']['median'])/np.array(ag['mean_trapezoid']['median'])-1
         output['datasets'][dataset]={'n':len(subset),'parameter_statistics':ag,'parameter_rankings':rankings,'spearman_median_rank':float(corr.statistic),
@@ -110,4 +118,5 @@ def main():
     atomic_json(out/'completion.json',{'started_utc':started,'finished_utc':datetime.now(timezone.utc).isoformat(),'elapsed_seconds':time.monotonic()-begin,'filters':len(rows),'forward_calls':0,'jacobian_calls':0})
     print(json.dumps({'status':'completed','filters':len(rows),'elapsed_seconds':time.monotonic()-begin,'output':str(out)},ensure_ascii=False),flush=True)
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

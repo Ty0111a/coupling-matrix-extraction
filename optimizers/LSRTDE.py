@@ -1,6 +1,5 @@
 import numpy as np
-import pandas as pd
-from typing import Optional, Tuple, List, Callable
+from typing import Callable
 
 class OptProblem:
     def __init__(self, dim: int, lb: np.ndarray, ub: np.ndarray, objective_func: Callable):
@@ -215,13 +214,13 @@ class LSRTDE:
         self.initialize(reset)
 
         # Evaluate initial population
-        if not (initial_population is None):
+        if initial_population is not None:
             self.populationTop = np.zeros((self.PS, self.dim))
             self.fitnessTop = np.full(self.PS, float('inf'))
             self.populationTop[:self.PS_top] = initial_population.copy() #
             self.bestSolution = self.populationTop[np.argmin(self.fitnessTop)].copy()
             
-        if not (initial_fitness is None):
+        if initial_fitness is not None:
             self.fitnessTop[:self.PS_top] = initial_fitness.copy()
             self.fitnessTemp = self.fitnessTop
             self.bestFitness = np.min(self.fitnessTop)

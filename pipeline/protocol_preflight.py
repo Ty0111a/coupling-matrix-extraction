@@ -1,6 +1,5 @@
 """Preflight and short calibration outside the test sample."""
 import time
-from pathlib import Path
 import numpy as np
 from . import forward, data
 from .protocol_objective import Objective
@@ -15,7 +14,8 @@ def run_checks(files, stats_path, deadline):
         raise ValueError('Invalid model bounds')
     results=[]
     for path in files:
-        if time.monotonic()>=deadline: raise TimeoutError('Preflight deadline')
+        if time.monotonic()>=deadline:
+            raise TimeoutError('Preflight deadline')
         raw,f,_,_,_=parse_file((str(path),False))
         grid=stats['f_hz']
         if f[0]>grid[0]+1e-3 or f[-1]<grid[-1]-1e-3 or np.any(np.diff(f)<=0):
@@ -26,7 +26,8 @@ def run_checks(files, stats_path, deadline):
         m=data.m29_to_m14(x[None,:29])[0]
         ref_s=ref.forward_s(f,m,float(x[-1]))[:,[0,1,1],[0,0,1]]
         error=float(np.max(np.abs(s[0]-ref_s)))
-        if error>1e-9: raise ValueError(f'Forward mismatch: {error}')
+        if error>1e-9:
+            raise ValueError(f'Forward mismatch: {error}')
         obs=data.s6_to_s2p(raw[None])[0,:,[0,1,1],[0,0,1]].T
         obj=Objective(f,obs,lo,hi,4,deadline)
         z2=np.full(30,.01)

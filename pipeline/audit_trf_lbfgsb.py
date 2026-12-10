@@ -1,7 +1,5 @@
 """Reproduce selected same-start local solves and independently count work."""
-import os
-for _key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):
-    os.environ[_key] = '1'
+from . import _threads  # noqa: F401
 import argparse
 import json
 import time
@@ -27,13 +25,15 @@ def main():
     chosen=[]
     for dataset in ('synthetic','em'):
         subset=[x for x in m['selection'] if x['dataset']==dataset]
-        for sample in subset[:(2 if dataset=='synthetic' else 1)]:chosen.append(sample)
+        for sample in subset[:(2 if dataset=='synthetic' else 1)]:
+            chosen.append(sample)
     results=[];real_forward=forward.forward;real_jac=forward.jacobian
     for sample in chosen:
         original={key:json.loads(Path(path).read_text(encoding='utf-8')) for key,path in links[sample['file']].items()}
         trf=original['regressor_trf'];lb=original['regressor_lbfgsb']
         z=np.asarray(trf['prediction_projected_z'],dtype=float)
-        if not np.array_equal(z,np.asarray(lb['prediction_projected_z'])):raise ValueError('Different starting points')
+        if not np.array_equal(z,np.asarray(lb['prediction_projected_z'])):
+            raise ValueError('Different starting points')
         raw,freq,*_=parse_file((sample['file'],False));target=data.s6_to_s2p(raw[None])[0,:,[0,1,1],[0,0,1]].T
         _,stats,_,_=evaluate.load_run(Path(trf['job']['run']));lo=stats['target_lo'].astype(float);hi=stats['target_hi'].astype(float)
         obj=Objective(freq,target,lo,hi,200,time.monotonic()+3600);value,gradient=obj.value_grad(z);h=1e-5;fd=[]
@@ -67,11 +67,13 @@ def main():
                 'scipy_nit':int(res.nit) if res is not None and hasattr(res,'nit') else None,
                 'scipy_optimality':float(res.optimality) if res is not None and hasattr(res,'optimality') else None,
                 'accepted_iterations':iteration}
-            if counts['forward']!=obj.calls or counts['jacobian']!=obj.jac_calls:raise ValueError('Counter mismatch')
+            if counts['forward']!=obj.calls or counts['jacobian']!=obj.jac_calls:
+                raise ValueError('Counter mismatch')
             audit['methods'][method]=record
             print(json.dumps({'sample':Path(sample['file']).name,'method':method,'calls':obj.calls,'jac':obj.jac_calls,'original_calls':old['forward_calls'],'nit':record['scipy_nit'],'reason':record['scipy_message'],'elapsed':elapsed},ensure_ascii=False),flush=True)
         results.append(audit);(out/'audit.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({'samples':len(results),'output':str(out)},ensure_ascii=False))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

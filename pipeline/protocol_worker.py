@@ -134,7 +134,8 @@ def run_job(job):
                         minimize(obj.value_grad,z,method='L-BFGS-B',jac=True,bounds=[(-1,1)]*30,
                                  options={'ftol':1e-12,'gtol':1e-8,'maxls':30,'maxiter':10000})
                 except StopSearch as exc:
-                    if str(exc) == 'deadline': raise
+                    if str(exc) == 'deadline':
+                        raise
         record['optimization_seconds'] = time.monotonic()-t
         if method != 'regressor':
             progress(obj)
@@ -147,7 +148,8 @@ def run_job(job):
         labels = None
         if job['dataset'] == 'synthetic':
             _, _, m, q, _ = parse_file((str(path), True))
-            if m is None or q is None: raise ValueError('Synthetic labels missing')
+            if m is None or q is None:
+                raise ValueError('Synthetic labels missing')
             labels = (m,q)
         for snapshot in record['snapshots'].values():
             snapshot['metrics'] = evaluate_point(snapshot['z'],lo,scale,freq,raw,labels)
@@ -167,7 +169,8 @@ def run_job(job):
                     labels = None
                     if job['dataset'] == 'synthetic':
                         _, _, m, q, _ = parse_file((str(path), True))
-                        if m is None or q is None: raise ValueError('Synthetic labels missing')
+                        if m is None or q is None:
+                            raise ValueError('Synthetic labels missing')
                         labels = (m,q)
                     for snapshot in obj.snapshots.values():
                         snapshot['metrics'] = evaluate_point(snapshot['z'],lo,scale,freq,raw,labels)

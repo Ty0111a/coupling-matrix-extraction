@@ -1,7 +1,5 @@
 """Local response sensitivity at the archived regressor + TRF solutions."""
-import os
-for _key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):
-    os.environ[_key] = '1'
+from . import _threads  # noqa: F401
 import argparse
 import csv
 import hashlib
@@ -26,7 +24,8 @@ GROUPS=('diagonal','near','cross','ports','Q')
 def sha(path):
     h=hashlib.sha256()
     with open(path,'rb') as stream:
-        for chunk in iter(lambda:stream.read(1024*1024),b''): h.update(chunk)
+        for chunk in iter(lambda:stream.read(1024*1024),b''):
+            h.update(chunk)
     return h.hexdigest()
 
 
@@ -55,7 +54,8 @@ def heatmap(array,frequency,names,title,path,vmin,vmax):
                       extent=[frequency[0]/1e9,frequency[-1]/1e9,-.5,29.5],cmap='viridis',vmin=vmin,vmax=vmax,
                       interpolation='nearest')
         ax.set_title(CHANNELS[i]);ax.set_xlabel('Frequency (GHz)');ax.set_yticks(range(30),names,fontsize=6)
-        for y in (11.5,22.5,26.5,28.5):ax.axhline(y,color='white',linewidth=.55,alpha=.7)
+        for y in (11.5,22.5,26.5,28.5):
+            ax.axhline(y,color='white',linewidth=.55,alpha=.7)
     axes[0].set_ylabel('Parameter; derivative per unit normalized z')
     fig.colorbar(img,ax=axes,label='log10 |dS/dz|',shrink=.75);fig.suptitle(title,fontsize=12)
     fig.savefig(path,dpi=130);plt.close(fig)
@@ -67,19 +67,25 @@ def main():
     args=p.parse_args();source=args.combined.resolve();out=args.out.resolve()
     manifest=json.loads((source/'manifest.json').read_text(encoding='utf-8'))
     old=json.loads((Path(manifest['previous'])/'manifest.json').read_text(encoding='utf-8'))
-    if sha(ROOT/'pipeline/forward.py')!=old['source_hashes']['pipeline\\forward.py']:raise ValueError('Forward implementation differs')
+    if sha(ROOT/'pipeline/forward.py')!=old['source_hashes']['pipeline\\forward.py']:
+        raise ValueError('Forward implementation differs')
     stats_path=Path(old['run'])/'stats.npz'
-    if sha(stats_path)!=manifest['artifacts']['stats.npz']:raise ValueError('Normalization stats differ')
+    if sha(stats_path)!=manifest['artifacts']['stats.npz']:
+        raise ValueError('Normalization stats differ')
     names,groups=names_and_groups();groups=np.asarray(groups)
     with np.load(stats_path) as st:
         lo=st['target_lo'].astype(float);hi=st['target_hi'].astype(float)
     scale=(hi-lo)/2
-    if lo.shape!=(30,) or np.any(scale<=0):raise ValueError('Invalid normalization')
+    if lo.shape!=(30,) or np.any(scale<=0):
+        raise ValueError('Invalid normalization')
     links={x['file']:Path(x['path']) for x in manifest['original_logs'] if x['method']=='regressor_trf'}
-    if len(manifest['selection'])!=26 or len(links)!=26:raise ValueError('Selection or result count differs')
+    if len(manifest['selection'])!=26 or len(links)!=26:
+        raise ValueError('Selection or result count differs')
     for sample in manifest['selection']:
-        if sha(sample['file'])!=sample['sha256']:raise ValueError(f'Input changed: {sample["file"]}')
-        if sample['file'] not in links:raise ValueError('Missing prior solution')
+        if sha(sample['file'])!=sample['sha256']:
+            raise ValueError(f'Input changed: {sample["file"]}')
+        if sample['file'] not in links:
+            raise ValueError('Missing prior solution')
     out.mkdir(parents=True,exist_ok=False);(out/'jacobians').mkdir();(out/'filter_heatmaps').mkdir()
     started=time.monotonic();stamp=datetime.now(timezone.utc).isoformat();counts={'forward':0,'jacobian':0,'fd_forward':0}
     plan={'started_utc':stamp,'source_manifest':str(source/'manifest.json'),'source_manifest_sha256':sha(source/'manifest.json'),
@@ -96,17 +102,22 @@ def main():
     with (out/'progress.jsonl').open('a',encoding='utf-8',buffering=1) as log:
         for sample in manifest['selection']:
             begin=time.monotonic();previous=json.loads(links[sample['file']].read_text(encoding='utf-8'))
-            if previous.get('status')!='completed' or previous['job']['method']!='regressor_trf':raise ValueError('Prior solution unavailable')
+            if previous.get('status')!='completed' or previous['job']['method']!='regressor_trf':
+                raise ValueError('Prior solution unavailable')
             snap=previous['snapshots']['10000'];z=np.asarray(snap['z'],dtype=float);x=lo+(z+1)*scale
-            if not np.allclose(x,snap['metrics']['x'],rtol=1e-12,atol=1e-12):raise ValueError('Saved point does not match normalization')
-            if np.any(z < -1-1e-9) or np.any(z > 1+1e-9):raise ValueError('Point outside bounds')
+            if not np.allclose(x,snap['metrics']['x'],rtol=1e-12,atol=1e-12):
+                raise ValueError('Saved point does not match normalization')
+            if np.any(z < -1-1e-9) or np.any(z > 1+1e-9):
+                raise ValueError('Point outside bounds')
             raw,freq,*_=parse_file((sample['file'],False));omg=forward.omega_of(freq)
             t=time.monotonic();s,b,a=forward.forward(x[None,:],omg);forward_seconds=time.monotonic()-t;counts['forward']+=1
             prior=np.asarray(snap['metrics']['predicted_s6']);prior=prior[:,::2]+1j*prior[:,1::2]
             response_diff=float(np.max(np.abs(s[0]-prior)))
-            if response_diff>1e-8:raise ValueError(f'Prior response changed: {response_diff}')
+            if response_diff>1e-8:
+                raise ValueError(f'Prior response changed: {response_diff}')
             t=time.monotonic();j=forward.jacobian(x[None,:],omg,b,a)[0]*scale;jac_seconds=time.monotonic()-t;counts['jacobian']+=1
-            if not np.isfinite(j).all():raise ValueError('Non-finite derivative')
+            if not np.isfinite(j).all():
+                raise ValueError('Non-finite derivative')
             sc=sensitivity_scores(j,freq);overall=np.sqrt(np.mean(sc**2,axis=0));energies=np.array([np.sum(overall[groups==g]**2) for g in GROUPS]);energy_sum=float(np.sum(energies))
             group_rms={g:float(np.sqrt(np.mean(overall[groups==g]**2))) for g in GROUPS}
             group_share={g:float(v/energy_sum) if energy_sum else 0. for g,v in zip(GROUPS,energies)}
@@ -122,7 +133,8 @@ def main():
             records.append(record);arrays.append((record,freq,j))
             if sample['dataset'] not in seen:
                 seen.add(sample['dataset']);h=1e-5;direction=rng.normal(size=30);direction[np.abs(z)>1-10*h]=0
-                if np.linalg.norm(direction)==0:raise ValueError('No feasible direction for finite difference check')
+                if np.linalg.norm(direction)==0:
+                    raise ValueError('No feasible direction for finite difference check')
                 direction/=np.linalg.norm(direction)
                 plus=forward.forward((lo+(z+h*direction+1)*scale)[None,:],omg)[0][0]
                 minus=forward.forward((lo+(z-h*direction+1)*scale)[None,:],omg)[0][0];counts['fd_forward']+=2
@@ -130,30 +142,35 @@ def main():
                 error=float(np.linalg.norm(fd-ad)/max(np.linalg.norm(fd),1e-15))
                 check={'dataset':sample['dataset'],'filter':stem,'step_z':h,'relative_l2_error':error,'forward_calls':2,'active_components_zeroed':True}
                 fd_results.append(check)
-                if error>1e-5:raise ValueError(f'Directional finite-difference check failed: {error}')
+                if error>1e-5:
+                    raise ValueError(f'Directional finite-difference check failed: {error}')
             log.write(json.dumps({'event':'filter_complete','id':stem,'utc':datetime.now(timezone.utc).isoformat(),'elapsed_seconds':time.monotonic()-begin,'forward_seconds':forward_seconds,'jacobian_seconds':jac_seconds,'response_max_abs_difference':response_diff},ensure_ascii=False)+'\n')
             print(json.dumps({'completed':len(records),'total':26,'id':stem,'seconds':round(time.monotonic()-begin,3)},ensure_ascii=False),flush=True)
     # Shared colour scale: meaningful comparison across filters and data sets.
     all_logs=np.concatenate([np.log10(np.maximum(np.abs(j).ravel(),1e-14)) for _,_,j in arrays])
     vmin=float(np.floor(np.quantile(all_logs,.01)));vmax=float(np.ceil(np.quantile(all_logs,.99)))
     vmin=max(vmin,-14);vmax=max(vmax,vmin+1)
-    for record,freq,j in arrays:heatmap(np.abs(j),freq,names,f"{record['id']} • {Path(record['file']).name}",out/'filter_heatmaps'/f"{record['id']}.png",vmin,vmax)
+    for record,freq,j in arrays:
+        heatmap(np.abs(j),freq,names,f"{record['id']} • {Path(record['file']).name}",out/'filter_heatmaps'/f"{record['id']}.png",vmin,vmax)
     summary={'parameters':names,'groups':groups.tolist(),'channels':CHANNELS,'counts':counts,'finite_difference':fd_results,'heatmap_log10_limits':[vmin,vmax],'filters':records,'datasets':{}}
     with (out/'per_filter_parameters.csv').open('w',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream);writer.writerow(['dataset','group','filter_id','input_file','parameter','parameter_group','channel','rms_abs_dS_dz'])
         for r in records:
             for k,name in enumerate(names):
-                for c,channel in enumerate(CHANNELS):writer.writerow([r['dataset'],r['group'],r['id'],r['file'],name,groups[k],channel,r['channel_rms'][c][k]])
+                for c,channel in enumerate(CHANNELS):
+                    writer.writerow([r['dataset'],r['group'],r['id'],r['file'],name,groups[k],channel,r['channel_rms'][c][k]])
                 writer.writerow([r['dataset'],r['group'],r['id'],r['file'],name,groups[k],'all',r['overall_rms'][k]])
     fig,axes=plt.subplots(1,2,figsize=(15,5.5),layout='constrained')
     for ax,dataset in zip(axes,('synthetic','em')):
         selected=[(r,f,j) for r,f,j in arrays if r['dataset']==dataset]; low=max(f[0] for _,f,_ in selected);high=min(f[-1] for _,f,_ in selected)
-        if not low<high:raise ValueError('No common frequency range')
+        if not low<high:
+            raise ValueError('No common frequency range')
         grid=np.linspace(low,high,401);interp=[]
         for _,f,j in selected:
             mag=np.abs(j);arr=np.empty((len(grid),3,30))
             for c in range(3):
-                for k in range(30):arr[:,c,k]=np.interp(grid,f,mag[:,c,k])
+                for k in range(30):
+                    arr[:,c,k]=np.interp(grid,f,mag[:,c,k])
             interp.append(arr)
         med=np.median(interp,axis=0)
         np.savez_compressed(out/f'{dataset}_median_heatmap.npz',frequency_hz=grid,median_abs_dS_dz=med)
@@ -173,13 +190,16 @@ def main():
         r=summary['datasets'][d];lines.append(f"| {d} | {r['n']} | "+' | '.join(f"{r['group_median_rms'][g]:.6g}" for g in GROUPS)+' |')
     lines+=['','## Пять наиболее чувствительных параметров','','| Набор | Место | Параметр | Группа | Медиана RMS |','|---|---:|---|---|---:|']
     for d in ('synthetic','em'):
-        for i,r in enumerate(summary['datasets'][d]['ranking'][:5],1):lines.append(f"| {d} | {i} | {r['parameter']} | {r['group']} | {r['median_rms']:.6g} |")
+        for i,r in enumerate(summary['datasets'][d]['ranking'][:5],1):
+            lines.append(f"| {d} | {i} | {r['parameter']} | {r['group']} | {r['median_rms']:.6g} |")
     lines+=['','## Проверки и ограничения','',f"Основной расчёт: {counts['forward']} forward и {counts['jacobian']} якобианов. Дополнительная проверка конечной разностью: {counts['fd_forward']} forward (две точки в каждом наборе). Исходный отклик сверяли с журналом предыдущего эксперимента; значения контрольных сумм — в manifest.json.",'',
             'Чувствительность локальная и зависит от выбранного решения, диапазонов и частотной сетки. Строки медианных карт получены интерполяцией модулей производных на общую часть диапазона без экстраполяции, затем медианой по фильтрам; это не является якобианом одного фильтра. Неравномерная сетка учитывается трапециевидным интегрированием.','',
             'Шум и ковариация измерений не заданы; равные веса каналов не являются моделью измерительной неопределённости. По одному-два ЭМ-фильтра в группе недостаточно для обобщения на группы. Индивидуальная чувствительность не доказывает различимость параметров: их совместное влияние и SVD здесь не рассчитывались.']
-    for r in fd_results:lines.append(f"- Проверка направления {r['dataset']}: относительная ошибка {r['relative_l2_error']:.3g}.")
+    for r in fd_results:
+        lines.append(f"- Проверка направления {r['dataset']}: относительная ошибка {r['relative_l2_error']:.3g}.")
     (out/'report.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     atomic_json(out/'completion.json',{'started_utc':stamp,'finished_utc':datetime.now(timezone.utc).isoformat(),'elapsed_seconds':time.monotonic()-started,'counts':counts,'filters':len(records),'finite_difference':fd_results})
     print(json.dumps({'status':'completed','filters':len(records),'counts':counts,'elapsed_seconds':time.monotonic()-started},ensure_ascii=False),flush=True)
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

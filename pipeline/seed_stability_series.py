@@ -1,9 +1,7 @@
 """Resume the previous benchmark with independent seeds under a 100-minute cap."""
 import os
-for key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):
-    os.environ[key]='1'
+from . import _threads  # noqa: F401
 import argparse
-import collections
 import hashlib
 import json
 import platform
@@ -22,24 +20,28 @@ SEEDS=(1001,1002,1003,1004)
 def sha(path):
     h=hashlib.sha256()
     with open(path,'rb') as f:
-        for chunk in iter(lambda:f.read(1048576),b''): h.update(chunk)
+        for chunk in iter(lambda:f.read(1048576),b''):
+            h.update(chunk)
     return h.hexdigest()
 
 def select(manifest):
     rng=np.random.default_rng(20261211)
     s=sorted((x for x in manifest['selected'] if x['dataset']=='synthetic'),key=lambda x:x['file'])
     e=manifest['selected']; groups=[]
-    if len(s)<16: raise ValueError('Not enough previous synthetic filters')
+    if len(s)<16:
+        raise ValueError('Not enough previous synthetic filters')
     syn=[s[i] for i in rng.choice(len(s),16,replace=False)]
     extras=set(rng.choice(6,4,replace=False).tolist())
     em=[]
     for i in range(6):
         x=sorted((v for v in e if v['dataset']=='em' and v['group']==f'N{i}'),key=lambda v:v['file'])
-        if len(x)!=2: raise ValueError(f'Expected two previous filters in N{i}')
+        if len(x)!=2:
+            raise ValueError(f'Expected two previous filters in N{i}')
         groups.append([x[j] for j in rng.choice(len(x),1+(i in extras),replace=False)])
     for idx in range(2):
         for group in groups:
-            if idx<len(group):em.append(group[idx])
+            if idx<len(group):
+                em.append(group[idx])
     return syn,em
 
 def main():
@@ -50,22 +52,29 @@ def main():
     previous=args.previous.resolve();out=args.out.resolve();out.mkdir(parents=True,exist_ok=False)
     old=json.loads((previous/'manifest.json').read_text(encoding='utf-8'));syn,em=select(old)
     old_worker=sha(ROOT/'pipeline/protocol_worker.py'); intervention=json.loads((previous/'intervention.json').read_text(encoding='utf-8'))
-    if old_worker!=intervention['after_sha256']:raise ValueError('Worker differs from the previous documented IO fix')
+    if old_worker!=intervention['after_sha256']:
+        raise ValueError('Worker differs from the previous documented IO fix')
     for name in ('pipeline\\forward.py','pipeline\\protocol_objective.py','optimizers\\LSRTDE.py'):
-        if sha(ROOT/name)!=old['source_hashes'][name]:raise ValueError(f'Numerical code changed: {name}')
+        if sha(ROOT/name)!=old['source_hashes'][name]:
+            raise ValueError(f'Numerical code changed: {name}')
     run=Path(old['run'])
     for name,h in old['artifacts'].items():
-        if sha(run/name)!=h:raise ValueError(f'Weights changed: {name}')
+        if sha(run/name)!=h:
+            raise ValueError(f'Weights changed: {name}')
     for item in syn+em:
-        if sha(item['file'])!=item['sha256']:raise ValueError(f'Input changed: {item["file"]}')
+        if sha(item['file'])!=item['sha256']:
+            raise ValueError(f'Input changed: {item["file"]}')
     prev={}
     for p in (previous/'jobs').glob('*.json'):
-        if p.name.endswith('.task.json'):continue
+        if p.name.endswith('.task.json'):
+            continue
         x=json.loads(p.read_text(encoding='utf-8'))
-        if x.get('status')=='completed':prev[(x['job']['file'],x['job']['method'])]=str(p.resolve())
+        if x.get('status')=='completed':
+            prev[(x['job']['file'],x['job']['method'])]=str(p.resolve())
     for item in syn+em:
         for method in ('regressor',*METHODS,'regressor_trf','regressor_lbfgsb'):
-            if (item['file'],method) not in prev:raise ValueError(f'Missing previous result: {item["file"]} {method}')
+            if (item['file'],method) not in prev:
+                raise ValueError(f'Missing previous result: {item["file"]} {method}')
     env=os.environ.copy();env.update(OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1',PYTHONUTF8='1')
     manifest={'started_utc':start_utc,'limit_seconds':6000,'optimization_deadline_seconds':5910,
               'selection_seed':20261211,'previous':str(previous),'previous_manifest_sha256':sha(previous/'manifest.json'),
@@ -75,8 +84,10 @@ def main():
     atomic_json(out/'manifest.json',manifest)
     ordered=[]
     for i in range(max(len(syn),len(em))):
-        if i<len(em):ordered.append(em[i])
-        if i<len(syn):ordered.append(syn[i])
+        if i<len(em):
+            ordered.append(em[i])
+        if i<len(syn):
+            ordered.append(syn[i])
     tasks=[]
     for seed in SEEDS:
         for sample in ordered:
@@ -99,8 +110,10 @@ def main():
                 if code is not None:
                     stream.close();active.remove(item);finished.append(job)
                     path=Path(job['log'])
-                    try: state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'job':job}
-                    except (OSError,ValueError): state={'job':job}
+                    try:
+                        state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'job':job}
+                    except (OSError,ValueError):
+                        state={'job':job}
                     if state.get('status')=='running' or 'status' not in state:
                         state.update(status='failed',error=f'Worker exited with code {code} without final record');atomic_json(path,state)
                     logevent('finished',pid=p.pid,code=code,status=state.get('status'),log=str(path))
@@ -111,22 +124,33 @@ def main():
             if now>=end-30:
                 for p,stream,job in active:
                     p.kill();p.wait();stream.close();path=Path(job['log'])
-                    try:state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'job':job}
-                    except (OSError,ValueError):state={'job':job}
+                    try:
+                        state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'job':job}
+                    except (OSError,ValueError):
+                        state={'job':job}
                     state.update(status='timeout',error='Controller deadline');atomic_json(path,state);logevent('killed',pid=p.pid,log=str(path))
                 active=[];break
-            if now>=deadline and not active:break
+            if now>=deadline and not active:
+                break
             time.sleep(.2)
-        for _,job in tasks:atomic_json(job['log'],{'job':job,'status':'not_started'})
+        for _,job in tasks:
+            atomic_json(job['log'],{'job':job,'status':'not_started'})
         logevent('search_finished',finished=len(finished),not_started=len(tasks))
-    if report is not None and report.poll() is None:report.kill();report.wait()
+    if report is not None and report.poll() is None:
+        report.kill()
+        report.wait()
     remaining=end-time.monotonic();report_code=None
     if remaining>3:
         p=subprocess.Popen([sys.executable,'-m','pipeline.seed_stability_report',str(out)],cwd=ROOT,env=env)
-        try:report_code=p.wait(timeout=max(1,remaining-2))
-        except subprocess.TimeoutExpired:p.kill();p.wait();report_code='timeout'
+        try:
+            report_code=p.wait(timeout=max(1,remaining-2))
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+            report_code='timeout'
     atomic_json(out/'series.json',{'started_utc':start_utc,'finished_utc':datetime.now(timezone.utc).isoformat(),
                                      'elapsed_seconds':time.monotonic()-begin,'planned':312,'finished_processes':len(finished),
                                      'not_started':len(tasks),'report_exit':report_code})
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

@@ -38,19 +38,24 @@ def main():
         samples=[x for x in manifest['selection'] if x['dataset']==dataset]; durations=[]
         for sample in samples:
             for m in METHODS:
-                for e in rec[(sample['file'],m)]:durations.append(e['inference_seconds']+e['optimization_seconds'])
+                for e in rec[(sample['file'],m)]:
+                    durations.append(e['inference_seconds']+e['optimization_seconds'])
         full=max(1,float(np.quantile(durations,.98))*1.05); full=max(full,20.)
         grid=np.linspace(0,full,5000); curves={}
         for method in METHODS:
             filter_curves=[]
             for sample in samples:
                 entries=rec[(sample['file'],method)];seed_curves=[]
-                if len(entries)!=(5 if method in RANDOM else 1):raise ValueError('seed count mismatch')
+                if len(entries)!=(5 if method in RANDOM else 1):
+                    raise ValueError('seed count mismatch')
                 for e in entries:
                     met=e['snapshots']['10000']['metrics'];t0=e['inference_seconds']
-                    if method=='regressor':seed_curves.append(np.where(grid>=t0,met['complex_rmse'],np.nan));continue
+                    if method=='regressor':
+                        seed_curves.append(np.where(grid>=t0,met['complex_rmse'],np.nan))
+                        continue
                     trace=np.asarray(e['trace']);n=e['forward_calls']
-                    if not n or len(trace)==0:raise ValueError('missing trace')
+                    if not n or len(trace)==0:
+                        raise ValueError('missing trace')
                     times=t0+e['optimization_seconds']*trace[:,0]/n
                     idx=np.searchsorted(times,grid,side='right')-1
                     values=np.sqrt(trace[np.maximum(idx,0),1]/(3*len(met['predicted_s6'])))
@@ -75,4 +80,5 @@ def main():
         ax.grid(alpha=.25);ax.legend(fontsize=8);fig.savefig(out/f'measured_time_endpoints_{dataset}.png',dpi=150);plt.close(fig)
     print(json.dumps({'datasets':['synthetic','em'],'output':str(out)}))
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

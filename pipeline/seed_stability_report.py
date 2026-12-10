@@ -15,7 +15,8 @@ METHODS=('trf','lbfgsb','lsrtde')
 
 def stats(values):
     a=np.asarray(values,dtype=float);a=a[np.isfinite(a)]
-    if len(a)==0:return {'n':0}
+    if len(a)==0:
+        return {'n':0}
     return {'n':len(a),'mean':float(np.mean(a)),'median':float(np.median(a)),'min':float(np.min(a)),
             'max':float(np.max(a)),'std':float(np.std(a,ddof=1)) if len(a)>1 else None,
             'iqr':float(np.quantile(a,.75)-np.quantile(a,.25))}
@@ -27,9 +28,13 @@ def summarize(root):
         x=json.loads(Path(link['path']).read_text(encoding='utf-8'))
         x['origin']='previous';records.append(x)
     for path in (root/'jobs').glob('*.json'):
-        if path.name.endswith('.task.json'):continue
-        try:x=json.loads(path.read_text(encoding='utf-8'))
-        except (ValueError,OSError):statuses['unreadable']+=1;continue
+        if path.name.endswith('.task.json'):
+            continue
+        try:
+            x=json.loads(path.read_text(encoding='utf-8'))
+        except (ValueError,OSError):
+            statuses['unreadable']+=1
+            continue
         statuses[x.get('status','unknown')]+=1
         x['origin']='new';records.append(x)
     selected={x['file']:x for x in manifest['selection']}
@@ -76,10 +81,12 @@ def summarize(root):
                 for j,method in enumerate(METHODS):
                     matching=[x for x in records if x.get('job',{}).get('file')==sample['file'] and x['job']['method']==method and budget in x.get('snapshots',{}) and 'metrics' in x['snapshots'][budget]]
                     v=[x['snapshots'][budget]['metrics']['complex_rmse'] for x in matching]
-                    if v:ax.scatter(np.full(len(v),pos+(j-1)*.22),v,s=13,alpha=.7,color=colors[method],label=method if pos==0 else None)
+                    if v:
+                        ax.scatter(np.full(len(v),pos+(j-1)*.22),v,s=13,alpha=.7,color=colors[method],label=method if pos==0 else None)
                 labels.append(f"{sample['group']}:{Path(sample['file']).stem[-6:]}");pos+=1
             ax.set_yscale('log');ax.set_title(f'{dataset}: {budget}');ax.set_ylabel('Complex RMSE');ax.set_xticks(range(len(labels)),labels,rotation=70,fontsize=7);ax.grid(axis='y',alpha=.25)
-            if ax.collections:ax.legend(fontsize=8)
+            if ax.collections:
+                ax.legend(fontsize=8)
         fig.savefig(root/f'seed_distribution_{dataset}.png',dpi=150);plt.close(fig)
         fig,ax=plt.subplots(figsize=(8,5),layout='constrained');grid=np.unique(np.geomspace(1,10000,160).astype(int))
         for method in METHODS:
@@ -87,18 +94,22 @@ def summarize(root):
             for sample in [x for x in manifest['selection'] if x['dataset']==dataset]:
                 curves=[]
                 for x in records:
-                    if x.get('job',{}).get('file')!=sample['file'] or x['job']['method']!=method or x.get('status')!='completed':continue
+                    if x.get('job',{}).get('file')!=sample['file'] or x['job']['method']!=method or x.get('status')!='completed':
+                        continue
                     t=np.asarray(x.get('trace',[]))
                     snap=x.get('snapshots',{}).get('10000',{}).get('metrics',{})
-                    if len(t)==0 or 'predicted_s6' not in snap:continue
+                    if len(t)==0 or 'predicted_s6' not in snap:
+                        continue
                     idx=np.searchsorted(t[:,0],grid,side='right')-1
                     curves.append(np.where(idx>=0,np.sqrt(t[np.maximum(idx,0),1]/(3*len(snap['predicted_s6']))),np.nan))
-                if len(curves)==5:filter_curves.append(np.nanmedian(curves,axis=0))
+                if len(curves)==5:
+                    filter_curves.append(np.nanmedian(curves,axis=0))
             if filter_curves:
                 a=np.asarray(filter_curves);ax.plot(grid,np.nanmedian(a,axis=0),label=f'{method} (n={len(a)})')
                 ax.fill_between(grid,np.nanquantile(a,.25,axis=0),np.nanquantile(a,.75,axis=0),alpha=.12)
         ax.set_xscale('log');ax.set_yscale('log');ax.set_xlabel('Forward calls');ax.set_ylabel('Median best complex RMSE');ax.set_title(f'{dataset}: median over seeds, then filters');ax.grid(alpha=.25)
-        if ax.lines:ax.legend()
+        if ax.lines:
+            ax.legend()
         fig.savefig(root/f'convergence_{dataset}.png',dpi=150);plt.close(fig)
     lines=['# Устойчивость к seed','','Каждый фильтр — единица анализа; только фильтры с пятью seed входят в агрегированное сравнение. Для подробностей см. summary.json.','',f"Новые задания: {dict(statuses)} из 312.",'','| Набор | Срез | Метод | Полных фильтров | Медиана RMSE по фильтрам | Медиана std по seed |','|---|---:|---|---:|---:|---:|']
     for key,x in summary['aggregate'].items():

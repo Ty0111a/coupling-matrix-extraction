@@ -32,10 +32,13 @@ def main():
             per=[]
             for sample in samples:
                 entries=rec[(sample['file'],method)];sc=[]
-                if len(entries)!=(5 if method in RANDOM else 1):raise ValueError('seed count mismatch')
+                if len(entries)!=(5 if method in RANDOM else 1):
+                    raise ValueError('seed count mismatch')
                 for e in entries:
                     met=e['snapshots']['10000']['metrics']
-                    if method=='regressor':sc.append(np.full(len(grid),met['complex_rmse']));continue
+                    if method=='regressor':
+                        sc.append(np.full(len(grid),met['complex_rmse']))
+                        continue
                     trace=np.asarray(e['trace']);idx=np.searchsorted(trace[:,0],grid,side='right')-1
                     sc.append(np.where(idx>=0,np.sqrt(trace[np.maximum(idx,0),1]/(3*len(met['predicted_s6']))),np.nan))
                 per.append(np.nanmedian(sc,axis=0))
@@ -61,4 +64,5 @@ def main():
     fig.savefig(out/'seed_ratio_10000.png',dpi=150);plt.close(fig)
     print(json.dumps({'datasets':['synthetic','em'],'grid_points':len(grid),'output':str(out)}))
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

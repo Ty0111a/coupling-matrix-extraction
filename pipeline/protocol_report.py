@@ -15,7 +15,8 @@ METHODS=('regressor','trf','lbfgsb','lsrtde','regressor_trf','regressor_lbfgsb')
 
 def describe(v):
     a=np.asarray(v,dtype=float); a=a[np.isfinite(a)]
-    if not len(a): return {'n':0}
+    if not len(a):
+        return {'n':0}
     return {'n':len(a),'mean':float(np.mean(a)),'min':float(np.min(a)),
             'median':float(np.median(a)),'std':float(np.std(a,ddof=1)) if len(a)>1 else None,
             'max':float(np.max(a)),'p90':float(np.quantile(a,.9))}
@@ -25,13 +26,17 @@ def summarize(root):
     root=Path(root)
     rows=[]
     for p in (root/'jobs').glob('*.json'):
-        if p.name.endswith('.task.json'): continue
+        if p.name.endswith('.task.json'):
+            continue
         try:
             r=json.loads(p.read_text(encoding='utf-8'))
-            if 'job' in r: rows.append(r)
-        except (OSError,ValueError): continue
+            if 'job' in r:
+                rows.append(r)
+        except (OSError,ValueError):
+            continue
     report={'jobs':len(rows),'statuses':{},'summaries':{},'tests':[]}
-    for r in rows: report['statuses'][r.get('status','unknown')]=report['statuses'].get(r.get('status','unknown'),0)+1
+    for r in rows:
+        report['statuses'][r.get('status','unknown')]=report['statuses'].get(r.get('status','unknown'),0)+1
     for dataset in ('synthetic','em'):
         fig,axes=plt.subplots(1,2,figsize=(12,5),layout='constrained')
         for col,budget in enumerate(('5000','10000')):
@@ -61,18 +66,22 @@ def summarize(root):
                 for j in range(30):
                     for field in ('signed_errors','absolute_errors'):
                         report['summaries'][key][f'{field}_{j}']=describe([m[field][j] for m in values if field in m])
-                if method=='regressor' or not group: continue
+                if method=='regressor' or not group:
+                    continue
                 grid=np.unique(np.geomspace(1,int(budget),100).astype(int))
                 lines=[]
                 for r in group:
                     tr=np.asarray(r.get('trace',[]))
-                    if not len(tr): continue
+                    if not len(tr):
+                        continue
                     idx=np.searchsorted(tr[:,0],grid,side='right')-1
                     lines.append(np.where(idx>=0,np.sqrt(tr[np.maximum(idx,0),1]/(3*len(r['snapshots'][budget]['metrics']['predicted_s6']))),np.nan))
-                if lines: axes[col].plot(grid,np.nanmedian(lines,axis=0),label=method)
+                if lines:
+                    axes[col].plot(grid,np.nanmedian(lines,axis=0),label=method)
             axes[col].set_xscale('log');axes[col].set_yscale('log');axes[col].grid(alpha=.25)
             axes[col].set_title(f'{dataset}: {budget}');axes[col].set_xlabel('Forward calls');axes[col].set_ylabel('Median best complex RMSE')
-            if axes[col].lines: axes[col].legend(fontsize=7)
+            if axes[col].lines:
+                axes[col].legend(fontsize=7)
         fig.savefig(root/f'convergence_{dataset}.png',dpi=150);plt.close(fig)
         fig,axes=plt.subplots(1,2,figsize=(12,5),layout='constrained')
         for col,budget in enumerate(('5000','10000')):
@@ -81,7 +90,9 @@ def summarize(root):
                 x=[r['snapshots'][budget]['metrics']['complex_rmse'] for r in rows
                    if r['job']['dataset']==dataset and r['job']['method']==method
                    and budget in r.get('snapshots',{}) and 'metrics' in r['snapshots'][budget]]
-                if x: vals.append(x);labels.append(method)
+                if x:
+                    vals.append(x)
+                    labels.append(method)
             if vals:
                 axes[col].boxplot(vals,tick_labels=labels,showfliers=True)
                 axes[col].set_yscale('log');axes[col].tick_params(axis='x',rotation=40)
@@ -89,7 +100,8 @@ def summarize(root):
         fig.savefig(root/f'distribution_{dataset}.png',dpi=150);plt.close(fig)
         fig,axes=plt.subplots(1,2 if dataset=='synthetic' else 1,figsize=(12 if dataset=='synthetic' else 7,5),squeeze=False,layout='constrained')
         panels=[('Channels',('s11_magnitude_mae','s21_magnitude_mae','s22_magnitude_mae'))]
-        if dataset=='synthetic': panels.append(('Parameter groups',('group_diagonal','group_near','group_cross','group_ports','q_mape_percent')))
+        if dataset=='synthetic':
+            panels.append(('Parameter groups',('group_diagonal','group_near','group_cross','group_ports','q_mape_percent')))
         for ax,(title,fields) in zip(axes[0],panels):
             width=.8/len(METHODS); x=np.arange(len(fields))
             has_positive = False
@@ -99,7 +111,8 @@ def summarize(root):
                 has_positive |= any(np.isfinite(v) and v > 0 for v in y)
                 ax.bar(x+(i-(len(METHODS)-1)/2)*width,y,width,label=method)
             ax.set_xticks(x,fields,rotation=35,ha='right');ax.set_title(title);ax.grid(axis='y',alpha=.25)
-            if has_positive: ax.set_yscale('log')
+            if has_positive:
+                ax.set_yscale('log')
         axes[0,0].legend(fontsize=6)
         fig.savefig(root/f'groups_{dataset}.png',dpi=150);plt.close(fig)
         # One family of 30 comparisons per data set; paired filter IDs.
@@ -137,4 +150,5 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('directory',type=Path)
     print(json.dumps(summarize(p.parse_args().directory)['statuses']))
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    main()

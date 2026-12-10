@@ -1,7 +1,6 @@
 """Rerun unfinished seed jobs, retain all attempts, and build a combined report."""
 import os
-for _key in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
-    os.environ[_key] = '1'
+from . import _threads  # noqa: F401
 import argparse
 import json
 import shutil

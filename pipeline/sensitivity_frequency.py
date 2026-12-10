@@ -11,7 +11,8 @@ from .protocol_worker import atomic_json
 
 
 def integrate_band(f,power,lo,hi):
-    if not f[0] <= lo < hi <= f[-1]:raise ValueError('Passband outside observed grid')
+    if not f[0] <= lo < hi <= f[-1]:
+        raise ValueError('Passband outside observed grid')
     grid=np.r_[lo,f[(f>lo)&(f<hi)],hi]
     interpolated=np.column_stack([np.interp(grid,f,power[:,i]) for i in range(power.shape[1])])
     return np.trapezoid(interpolated,x=grid,axis=0)
@@ -27,7 +28,8 @@ def main():
         for r in records:
             with np.load(r['jacobian_file']) as z:
                 f=z['frequency_hz'];j=z['jacobian_dS_dz'];power=np.sum(abs(j)**2,axis=2);total=np.trapezoid(power,x=f,axis=0);part=integrate_band(f,power,lo,hi)
-                if np.any(total<=0):raise ValueError('zero sensitivity energy')
+                if np.any(total<=0):
+                    raise ValueError('zero sensitivity energy')
                 ratios.append(part/total);result['filters'].append({'dataset':dataset,'id':r['id'],'fraction_by_channel':dict(zip(s['channels'],map(float,part/total))),'fraction_all':float(part.sum()/total.sum())})
                 curves.append(np.column_stack([np.interp(grid,f,np.sqrt(power[:,c]/30)) for c in range(3)]))
         curves=np.array(curves);ratios=np.array(ratios);median=np.median(curves,axis=0)
@@ -44,4 +46,5 @@ def main():
         x=result['dataset'][d];lines.append(f"| {d} | {x['n']} | "+' | '.join(f"{100*x['median_fraction_by_channel'][c]:.2f}%" for c in s['channels'])+' |')
     report.write_text('\n'.join(lines)+'\n',encoding='utf-8');print(json.dumps(result['dataset'],ensure_ascii=False))
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()

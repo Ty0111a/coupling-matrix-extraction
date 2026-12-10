@@ -132,7 +132,6 @@ def main():
                                 min(args.population, args.budget), args.budget + 1)
             x = obj.lo + (obj.best_z + 1) * obj.scale
             s_hat, ok, errors = metrics.reconstruct(f, x[None, :29], x[None, 29])
-            true_s = data.s6_to_s2p(raw[i:i+1])
             record = {'sample': i, 'method': method, 'seed': args.seed, 'budget': args.budget,
                       'forward_calls': obj.calls, 'jacobian_calls': obj.jac_calls,
                       'seconds': round(time.perf_counter() - start, 3), 'sse': obj.best_loss,
