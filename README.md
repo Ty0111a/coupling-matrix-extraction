@@ -261,6 +261,9 @@ python slides/make_figs.py        # slides/fig/*.svg и *.png из results/
   (`tools/make_synth_s2p.py`) — [docs/DATA.md](docs/DATA.md).
 - **Веса** всех 10 прогонов — в GitHub Releases, ~200 МБ архивом
   с контрольными суммами — [docs/WEIGHTS.md](docs/WEIGHTS.md).
+- **Релиз `v1.1`** — только `cnn_attn` и тестовые наборы (1000 синтетических
+  примеров с метками + 6 × 100 ЭМ) для проверки за одну команду: `reproduce.sh`
+  прогоняет оценку и сверяет метрики с эталоном — [docs/WEIGHTS.md](docs/WEIGHTS.md#релиз-v11--только-cnn_attn-и-тестовые-наборы).
 - **Крупные артефакты** (`predictions.npz`, чекпойнты, кэш) в `.gitignore`;
   в `results/` остаются метрики, история и графики.
 
