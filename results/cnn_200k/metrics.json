@@ -1,0 +1,27 @@
+{
+ "split": "cache/synth/test",
+ "n_total": 1000,
+ "n_ok": 1000,
+ "n_fail": 0,
+ "failures": [],
+ "predict_sec": 0.31,
+ "reconstruct_sec": 0.54,
+ "r2": 0.9510886258797242,
+ "magnitude_mae": 0.013642101569311539,
+ "diagonal": 0.07826387884223368,
+ "near": 0.01907602209936489,
+ "cross": 0.0023636205304937903,
+ "ports": 0.0024594218134880064,
+ "q_mape_percent": 0.789187939208408,
+ "nmae_percent": 6.544527530670166,
+ "nmae_half_percent": 13.089055061340332,
+ "nmae_groups": {
+  "diagonal_percent": 3.261,
+  "near_percent": 9.538,
+  "cross_percent": 11.818,
+  "ports_percent": 1.23,
+  "mean_percent": 6.682,
+  "q_percent": 2.553
+ },
+ "phase_mae_deg": 5.585352710302686
+}

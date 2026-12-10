@@ -1,0 +1,8 @@
+# Обучение и инференс: зависимости с PyTorch
+#
+#   python -m pip install -r requirements-train.txt
+#
+# Сборка CUDA ставится по умолчанию на Linux (torch с PyPI). Для CPU-only:
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch>=2.4

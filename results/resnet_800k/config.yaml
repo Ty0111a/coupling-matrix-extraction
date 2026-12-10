@@ -1,0 +1,34 @@
+seed: 42
+device: cuda
+
+data:
+  deembed: true
+  train: {dir: cache/synth/train}
+  val:   {dir: cache/synth/val}
+  test:  {dir: cache/synth/test}
+  n_train: 800000          # полный синтетический train
+  n_val: 200000
+  n_test: 1000
+
+model:
+  name: resnet
+  width: 64
+  head: 512
+  blocks: [2, 2, 2]
+  kernel: 3
+
+train:
+  batch_size: 256
+  epochs: 200
+  min_epochs: 3
+  max_minutes: 120         # жёсткий бюджет времени на обучение (2 ч)
+  lr: 1.0e-3
+  lr_step: 60
+  lr_gamma: 0.5
+  weight_decay: 0.0
+  loss: huber
+  huber_delta: 1.0
+  amp: bf16
+  num_workers: 4
+
+out: runs/resnet_800k

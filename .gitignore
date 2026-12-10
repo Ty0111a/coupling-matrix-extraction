@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Локальные окружения
+.venv/
+.pylib/
+
+# Данные: в репозитории только демо (data/demo/)
+data/demo_cache/
+data/synth/
+data/raw*/
+raw/
+cache/
+данные/
+данные.rar
+*.zip
+*.tar.gz
+*.rar
+
+# Прогоны и служебные каталоги
+runs/
+out/
+dist/
+.scratch/
+.worktrees/
+.ci/
+
+# Чекпойнты: лежат в Releases, см. docs/WEIGHTS.md
+# Исключаем содержимое каталога, а не сам каталог — иначе !-правило ниже
+# не сможет вернуть манифест контрольных сумм.
+weights/*
+!weights/SHA256SUMS
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Крупные массивы внутри results/ (метрики и графики остаются в репозитории)
+results/**/*.npz
+results/**/*.npy
+
+# ОС и редакторы
+.DS_Store
+.idea/
+.vscode/

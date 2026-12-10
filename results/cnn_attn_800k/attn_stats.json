@@ -1,0 +1,21 @@
+{
+ "n": 8,
+ "tokens": 128,
+ "entropy_mean": 4.634781837463379,
+ "entropy_max": 4.852030263919617,
+ "entropy_normalized_mean": 0.9552252819115737,
+ "entropy_normalized_per_example": [
+  0.953,
+  0.955,
+  0.9536,
+  0.9588,
+  0.9532,
+  0.9602,
+  0.9533,
+  0.9549
+ ],
+ "max_weight_mean": 0.021989906206727028,
+ "max_weight_uniform": 0.0078125,
+ "diag_mass_mean": 0.011200830340385437,
+ "row_sum_mean": 1.0
+}

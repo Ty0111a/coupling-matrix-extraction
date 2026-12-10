@@ -1,0 +1,39 @@
+seed: 42
+device: cuda            # при занятой GPU переключится на CPU (см. train.py)
+
+# Очень маленький прогон: проверка, что PIDNN и физическая потеря работают.
+data:
+  deembed: true
+  train: {dir: cache/synth/train}
+  val:   {dir: cache/synth/val}
+  test:  {dir: cache/synth/test}
+  n_train: 2000
+  n_val: 1000
+  n_test: 200
+
+model:
+  name: pidnn
+  input: mag
+  hidden: [50, 50, 50, 50, 50]
+  out_act: tanh
+  dropout: 0.0
+
+train:
+  batch_size: 64
+  epochs: 3
+  min_epochs: 1
+  max_minutes: 3
+  lr: 1.0e-3
+  lr_step: 60
+  lr_gamma: 0.5
+  weight_decay: 0.0
+  loss: huber
+  huber_delta: 1.0
+  label_weight: 1.0
+  physics_weight: 0.5
+  physics_kind: complex
+  physics_chunk: 16
+  amp: bf16
+  num_workers: 2
+
+out: runs/smoke_pidnn

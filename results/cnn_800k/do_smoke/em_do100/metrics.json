@@ -1,0 +1,31 @@
+{
+ "run": "runs/cnn_800k",
+ "sets": [
+  "N0_1000"
+ ],
+ "n_total": 100,
+ "n_ok": 100,
+ "n_fail": 0,
+ "r2": 0.9996390005547133,
+ "magnitude_mae": 0.0014121419913494283,
+ "phase_mae_deg": 0.5132019427728579,
+ "seconds": 50.0,
+ "refine_sec": 0.0,
+ "refine_iters": 0,
+ "direct_opt_epochs": 100,
+ "direct_opt_sec": 49.2,
+ "direct_opt_lr": 0.02,
+ "direct_opt_select": "best",
+ "per_set": {
+  "N0_1000": {
+   "r2": 0.9996390005547133,
+   "magnitude_mae": 0.0014121419913494283,
+   "n_ok": 100,
+   "phase_mae_deg": 0.5132019427728579,
+   "n_total": 100,
+   "n_fail": 0,
+   "failures": []
+  }
+ },
+ "note": "вход интерполирован 2001 -> 256 точек; S и метрики на сетке 2001"
+}

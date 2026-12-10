@@ -1,0 +1,44 @@
+# Демо-прогон на 12 файлах из data/demo/ — проверка установки, а не результат.
+#
+#   bash tools/prepare_demo.sh
+#   .venv/bin/python -m pipeline.train    --config configs/demo.yaml
+#   .venv/bin/python -m pipeline.evaluate --run runs/demo --split data/demo_cache/test
+#
+# Метрики на такой выборке ничего не значат (6 примеров в train, 3 в val/test):
+# задача — убедиться, что данные читаются, модель учится и метрики считаются.
+seed: 42
+device: cpu              # демо специально на CPU: CUDA не требуется
+
+data:
+  deembed: true
+  train: {dir: data/demo_cache/train}
+  val:   {dir: data/demo_cache/val}
+  test:  {dir: data/demo_cache/test}
+  n_train: 6
+  n_val: 3
+  n_test: 3
+
+model:
+  name: cnn_pool         # вариант A: дешёвая голова, быстро учится на CPU
+  kernel: 3
+  width: 8
+  head: 32
+  blocks: 2
+  n_queries: 4
+  n_heads: 2
+
+train:
+  batch_size: 3
+  epochs: 3
+  min_epochs: 1
+  max_minutes: 2
+  lr: 1.0e-3
+  lr_step: 2
+  lr_gamma: 0.5
+  weight_decay: 0.0
+  loss: mse
+  huber_delta: 1.0
+  amp: 'off'             # на CPU bf16 всё равно отключается, но так честнее
+  num_workers: 0
+
+out: runs/demo

@@ -1,0 +1,21 @@
+[project]
+name = "coupling-matrix-extraction"
+version = "1.0.0"
+description = "Извлечение матрицы связи СВЧ-фильтра обратной нейросетью: данные, модели, метрики"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+exclude = [
+    ".venv", ".pylib", "weights", "results", "data", "runs", "out", ".scratch", ".git",
+    # эталонный файл организатора: включён без изменений, не линтуем
+    "tools/case02_reference.py",
+]
+
+[tool.ruff.lint]
+# Явный набор правил: ошибки синтаксиса и импортов, без стилевых придирок.
+# Так CI не зависит от того, что новая версия ruff включит по умолчанию.
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E702", "E741"]   # несколько операторов в строке / переменная `l` в графиках

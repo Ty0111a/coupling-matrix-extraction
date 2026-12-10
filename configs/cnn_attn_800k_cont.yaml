@@ -1,0 +1,43 @@
+seed: 42
+device: cuda
+
+# Дообучение cnn_attn с чекпойнта 200-й эпохи (runs/cnn_attn_800k/last.pt).
+# Отличие от configs/cnn_attn_800k.yaml: epochs 400 вместо 200 (иначе цикл
+# обучения пуст — он идёт с start_epoch+1) и больший бюджет времени.
+# Всё остальное совпадает, StepLR продолжает расписание с восстановленного
+# состояния: lr 1.25e-4 -> 6.25e-5 на 240-й -> 3.1e-5 на 300-й -> 1.6e-5 на 360-й.
+
+data:
+  deembed: true            # снимать известный d^2 (константы портов) до подачи в сеть
+  train: {dir: cache/synth/train}
+  val:   {dir: cache/synth/val}
+  test:  {dir: cache/synth/test}
+  n_train: 800000
+  n_val: 200000
+  n_test: 1000
+
+model:
+  name: cnn_attn           # вариант B: ствол -> self-attention по частоте -> pooling
+  kernel: 5
+  width: 64
+  head: 512
+  blocks: 5
+  n_queries: 16
+  attn_layers: 2
+  attn_stride: 2
+
+train:
+  batch_size: 256
+  epochs: 400
+  min_epochs: 3
+  max_minutes: 150         # жёсткий бюджет времени на дообучение
+  lr: 1.0e-3
+  lr_step: 60
+  lr_gamma: 0.5
+  weight_decay: 0.0
+  loss: huber
+  huber_delta: 1.0
+  amp: bf16
+  num_workers: 4
+
+out: runs/cnn_attn_800k     # тот же каталог: history и best.pt продолжаются

@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="728.64pt" height="369.216pt" viewBox="0 0 728.64 369.216" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-10T12:37:56.538622</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 369.216 
+L 728.64 369.216 
+L 728.64 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 24.121994 124.28928 
+L 297.950622 124.28928 
+Q 301.796529 124.28928 301.796529 120.40848 
+L 301.796529 43.67952 
+Q 301.796529 39.79872 297.950622 39.79872 
+L 24.121994 39.79872 
+Q 20.276086 39.79872 20.276086 43.67952 
+L 20.276086 120.40848 
+Q 20.276086 124.28928 24.121994 124.28928 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 24.121994 188.04528 
+L 297.950622 188.04528 
+Q 301.796529 188.04528 301.796529 184.16448 
+L 301.796529 156.22272 
+Q 301.796529 152.34192 297.950622 152.34192 
+L 24.121994 152.34192 
+Q 20.276086 152.34192 20.276086 156.22272 
+L 20.276086 184.16448 
+Q 20.276086 188.04528 24.121994 188.04528 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 348.277071 88.25328 
+L 619.358622 88.25328 
+Q 623.204529 88.25328 623.204529 84.37248 
+L 623.204529 56.43072 
+Q 623.204529 52.54992 619.358622 52.54992 
+L 348.277071 52.54992 
+Q 344.431163 52.54992 344.431163 56.43072 
+L 344.431163 84.37248 
+Q 344.431163 88.25328 348.277071 88.25328 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #f2f5f8; stroke: #1f4e79; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 348.277071 140.92128 
+L 405.086622 140.92128 
+Q 408.932529 140.92128 408.932529 137.04048 
+L 408.932529 111.31632 
+Q 408.932529 107.43552 405.086622 107.43552 
+L 348.277071 107.43552 
+Q 344.431163 107.43552 344.431163 111.31632 
+L 344.431163 137.04048 
+Q 344.431163 140.92128 348.277071 140.92128 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 416.953994 140.92128 
+L 473.763545 140.92128 
+Q 477.609452 140.92128 477.609452 137.04048 
+L 477.609452 111.31632 
+Q 477.609452 107.43552 473.763545 107.43552 
+L 416.953994 107.43552 
+Q 413.108086 107.43552 413.108086 111.31632 
+L 413.108086 137.04048 
+Q 413.108086 140.92128 416.953994 140.92128 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 485.630917 140.92128 
+L 542.440468 140.92128 
+Q 546.286375 140.92128 546.286375 137.04048 
+L 546.286375 111.31632 
+Q 546.286375 107.43552 542.440468 107.43552 
+L 485.630917 107.43552 
+Q 481.785009 107.43552 481.785009 111.31632 
+L 481.785009 137.04048 
+Q 481.785009 140.92128 485.630917 140.92128 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 554.30784 140.92128 
+L 619.358622 140.92128 
+Q 623.204529 140.92128 623.204529 137.04048 
+L 623.204529 111.31632 
+Q 623.204529 107.43552 619.358622 107.43552 
+L 554.30784 107.43552 
+Q 550.461932 107.43552 550.461932 111.31632 
+L 550.461932 137.04048 
+Q 550.461932 140.92128 554.30784 140.92128 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #1f4e79; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 348.277071 221.30928 
+L 619.358622 221.30928 
+Q 623.204529 221.30928 623.204529 217.42848 
+L 623.204529 179.50752 
+Q 623.204529 175.62672 619.358622 175.62672 
+L 348.277071 175.62672 
+Q 344.431163 175.62672 344.431163 179.50752 
+L 344.431163 217.42848 
+Q 344.431163 221.30928 348.277071 221.30928 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #1f4e79; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 348.277071 287.83728 
+L 619.358622 287.83728 
+Q 623.204529 287.83728 623.204529 283.95648 
+L 623.204529 246.03552 
+Q 623.204529 242.15472 619.358622 242.15472 
+L 348.277071 242.15472 
+Q 344.431163 242.15472 344.431163 246.03552 
+L 344.431163 283.95648 
+Q 344.431163 287.83728 348.277071 287.83728 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 24.121994 337.73328 
+L 297.950622 337.73328 
+Q 301.796529 337.73328 301.796529 333.85248 
+L 301.796529 273.75552 
+Q 301.796529 269.87472 297.950622 269.87472 
+L 24.121994 269.87472 
+Q 20.276086 269.87472 20.276086 273.75552 
+L 20.276086 333.85248 
+Q 20.276086 337.73328 24.121994 337.73328 
+z
+" clip-path="url(#p58e65afa67)" style="fill: #ffffff; stroke: #c8cfd6; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f4e79" x="20.935385" y="29.376" transform="rotate(-0 20.935385 29.376)">1 · добавить класс</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #1b2430" transform="translate(33.022523 65.00825)">@register('mynet')</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #1b2430" transform="translate(33.022523 77.923828)">class MyNet(nn.Module):</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #1b2430" transform="translate(33.022523 91.07025)">    def forward(self, x):</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #1b2430" transform="translate(33.022523 103.908664)">        # (B, 6, 256) → (B, 30)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f4e79" x="20.935385" y="145.8" transform="rotate(-0 20.935385 145.8)">2 · выбрать в конфиге</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: #1b2430" x="33.022523" y="172.589506" transform="rotate(-0 33.022523 172.589506)">model: {name: mynet, kernel: 5, width: 64}</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f4e79" x="20.935385" y="211.2192" transform="rotate(-0 20.935385 211.2192)">3 · train / evaluate / compare — без правок</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 9.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6672" x="345.090462" y="29.376" transform="rotate(-0 345.090462 29.376)">REGISTRY — единственная точка входа</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="483.817846" y="74.041444" transform="rotate(-0 483.817846 74.041444)">REGISTRY</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="376.681846" y="126.634416" transform="rotate(-0 376.681846 126.634416)">cnn</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 376.681846 90.586714 
+Q 376.681846 97.289411 376.681846 102.874074 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 379.281846 97.674074 
+L 376.681846 102.874074 
+L 374.081846 97.674074 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="445.358769" y="127.274259" transform="rotate(-0 445.358769 127.274259)">resnet</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 445.358769 90.586714 
+Q 445.358769 97.289411 445.358769 102.874074 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 447.958769 97.674074 
+L 445.358769 102.874074 
+L 442.758769 97.674074 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="514.035692" y="126.661837" transform="rotate(-0 514.035692 126.661837)">mlp</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 514.035692 90.586714 
+Q 514.035692 97.289411 514.035692 102.874074 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 516.635692 97.674074 
+L 514.035692 102.874074 
+L 511.435692 97.674074 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="586.833231" y="126.402384" transform="rotate(-0 586.833231 126.402384)">mynet</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 586.833231 90.586714 
+Q 586.833231 97.289411 586.833231 102.874074 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 589.433231 97.674074 
+L 586.833231 102.874074 
+L 584.233231 97.674074 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="483.817846" y="201.056672" transform="rotate(-0 483.817846 201.056672)">контракт: (B, 6, 256) → (B, 30)</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 376.681846 143.253293 
+Q 376.681846 157.719583 376.681846 171.06784 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 379.281846 165.86784 
+L 376.681846 171.06784 
+L 374.081846 165.86784 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 445.358769 143.253293 
+Q 445.358769 157.719583 445.358769 171.06784 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 447.958769 165.86784 
+L 445.358769 171.06784 
+L 442.758769 165.86784 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 514.035692 143.253293 
+Q 514.035692 157.719583 514.035692 171.06784 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 516.635692 165.86784 
+L 514.035692 171.06784 
+L 511.435692 165.86784 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 586.833231 143.253293 
+Q 586.833231 157.719583 586.833231 171.06784 
+" style="fill: none; stroke: #c8cfd6; stroke-linecap: round"/>
+    <path d="M 589.433231 165.86784 
+L 586.833231 171.06784 
+L 584.233231 165.86784 
+z
+" style="fill: #c8cfd6; stroke: #c8cfd6; stroke-linecap: round"/>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1b2430" x="483.817846" y="267.534625" transform="rotate(-0 483.817846 267.534625)">pipeline.train · evaluate · compare</text>
+   </g>
+   <g id="patch_20">
+    <path d="M 483.543138 223.64515 
+Q 483.543138 231.176346 483.543138 237.365902 
+" style="fill: none; stroke: #1f4e79; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 486.143138 232.165902 
+L 483.543138 237.365902 
+L 480.943138 232.165902 
+z
+" style="fill: #1f4e79; stroke: #1f4e79; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 9.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1b2430" x="20.935385" y="263.3328" transform="rotate(-0 20.935385 263.3328)">Артефакты прогона</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #5b6672" transform="translate(33.022523 287.347625)">runs/&lt;имя&gt;/</text>
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #5b6672" transform="translate(33.022523 299.705281)">  config.yaml · stats.npz · best.pt</text>
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #5b6672" transform="translate(33.022523 312.415281)">  train.log · history.json</text>
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; fill: #5b6672" transform="translate(33.022523 325.125281)">  eval/  metrics.json · *.png</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p58e65afa67">
+   <rect x="7.2" y="7.2" width="714.24" height="354.816"/>
+  </clipPath>
+ </defs>
+</svg>
