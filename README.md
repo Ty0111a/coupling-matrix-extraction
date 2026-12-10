@@ -1,5 +1,7 @@
 # Извлечение матрицы связи СВЧ-фильтра обратной нейросетью
 
+[![CI](https://github.com/Ty0111a/coupling-matrix-extraction/actions/workflows/ci.yml/badge.svg)](https://github.com/Ty0111a/coupling-matrix-extraction/actions/workflows/ci.yml)
+
 Обратная задача для волноводного полосно-пропускающего фильтра 12-го порядка
 Ku-диапазона: по комплексным S-параметрам восстановить **29 элементов матрицы
 связи M** и **ненагруженную добротность Q**. По найденным параметрам отклик
@@ -130,7 +132,8 @@ python -m pipeline.physics --self-check           # физическая пот�
 Полные наборы (синтетика 800k/200k/1000 и шесть наборов ЭМ-моделирования)
 предоставляет организатор кейса — в репозиторий они не входят.
 Формат файлов, сборка числового кэша и проверка — [docs/DATA.md](docs/DATA.md).
-Коротко:
+Если у вас zip-архивы организатора, всё делает `tools/prepare_data.sh`
+(распаковка + кэш). Те же шаги вручную:
 
 ```bash
 python tools/build_cache.py --root raw/train --out cache/synth/train --labels --workers 8 --shard 20000
@@ -233,7 +236,8 @@ python slides/make_figs.py        # slides/fig/*.svg и *.png из results/
 ├── results/             метрики и графики прогонов (без крупных массивов)
 ├── figures/             иллюстрации фильтра и откликов
 ├── slides/              слайды (Markdown) и генератор рисунков
-└── data/demo/           12 демо-файлов .s2p
+├── data/demo/           12 демо-файлов .s2p
+└── .github/workflows/   CI: линтер, самопроверки, сквозной демо-прогон
 ```
 
 Ключевые файлы: `pipeline/train.py` (обучение), `pipeline/evaluate.py`

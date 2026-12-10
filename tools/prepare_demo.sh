@@ -12,7 +12,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
-PY="${PY:-.venv/bin/python}"
+if [ -z "${PY:-}" ]; then
+    if [ -x "$ROOT/.venv/bin/python" ]; then PY="$ROOT/.venv/bin/python"; else PY=python3; fi
+fi
 WORKERS="${WORKERS:-2}"
 
 for split in train val test; do

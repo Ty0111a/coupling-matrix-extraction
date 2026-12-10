@@ -16,7 +16,9 @@ set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
-PY="${PY:-.venv/bin/python}"
+if [ -z "${PY:-}" ]; then
+    if [ -x "$ROOT/.venv/bin/python" ]; then PY="$ROOT/.venv/bin/python"; else PY=python3; fi
+fi
 RUN="${RUN:-runs/cnn_attn_800k}"
 EPOCHS="${EPOCHS:-200}"
 LIMIT="${LIMIT:-1000}"

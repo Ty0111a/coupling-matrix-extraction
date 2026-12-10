@@ -16,7 +16,9 @@ run="${4:?нужен каталог прогона}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
-PY="${PY:-.venv/bin/python}"
+if [ -z "${PY:-}" ]; then
+    if [ -x "$ROOT/.venv/bin/python" ]; then PY="$ROOT/.venv/bin/python"; else PY=python3; fi
+fi
 OUT="$ROOT/out/finetune"
 mkdir -p "$OUT"
 

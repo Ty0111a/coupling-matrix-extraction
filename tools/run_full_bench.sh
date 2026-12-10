@@ -12,7 +12,9 @@ set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
-PY="${PY:-.venv/bin/python}"
+if [ -z "${PY:-}" ]; then
+    if [ -x "$ROOT/.venv/bin/python" ]; then PY="$ROOT/.venv/bin/python"; else PY=python3; fi
+fi
 OUT="$ROOT/out/full_bench"
 MODELS="${MODELS:-cnn_pool cnn_attn resnet mlp pidnn}"
 TRAIN_TIMEOUT="${TRAIN_TIMEOUT:-}"      # пусто = считать из train.max_minutes конфига

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Линтер
+        run: ruff check .
+
+      - name: Самопроверка прямой модели и метрик
+        run: python tools/case02_reference.py --self-check
+
+      - name: Самопроверка физической потери
+        run: python -m pipeline.physics --self-check
+
+      - name: Демо-кэш
+        run: bash tools/prepare_demo.sh
+
+      - name: Обучение на демо
+        run: python -m pipeline.train --config configs/demo.yaml
+
+      - name: Оценка на демо
+        run: python -m pipeline.evaluate --run runs/demo --split data/demo_cache/test --out runs/demo/eval
+
+      - name: Генератор синтетики
+        run: |
+          python tools/make_synth_s2p.py --out .ci/synth --n-train 4 --n-val 2 --n-test 2 --seed 1
+          python tools/build_cache.py --root .ci/synth/train --out .ci/cache --labels --workers 2 --shard 1000
+          python - <<'PY'
+          import json
+          import pathlib
+
+          meta = json.loads(pathlib.Path('.ci/cache/meta.json').read_text())
+          assert meta['n_samples'] == 4, meta
+          assert meta['labels'] is True, meta
+          print('генератор синтетики: ок, примеров', meta['n_samples'])
+          PY
