@@ -26,19 +26,9 @@ import torch
 import yaml
 
 from . import data, direct_opt, metrics, models, refine
+from .evaluate import predict
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def predict(model, X: np.ndarray, device, amp: str, batch: int = 1024) -> np.ndarray:
-    model.eval()
-    out = []
-    with torch.no_grad(), torch.autocast('cuda', dtype=torch.bfloat16,
-                                        enabled=(amp == 'bf16' and device.type == 'cuda')):
-        for i in range(0, len(X), batch):
-            xb = torch.from_numpy(X[i:i+batch]).to(device)
-            out.append(model(xb).float().cpu().numpy())
-    return np.concatenate(out)
 
 
 def main() -> int:

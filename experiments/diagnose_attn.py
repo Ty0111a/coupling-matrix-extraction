@@ -18,25 +18,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import yaml
 
-from pipeline import data, models
+from pipeline import data
+from pipeline.evaluate import load_run  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def load_run(run_dir: Path):
-    cfg = yaml.safe_load((run_dir / 'config.yaml').read_text())
-    stats = np.load(run_dir / 'stats.npz')
-    device = torch.device(cfg.get('device', 'cuda'))
-    if device.type == 'cuda' and not torch.cuda.is_available():
-        device = torch.device('cpu')
-    ckpt = torch.load(run_dir / 'best.pt', map_location=device, weights_only=True)
-    model = models.build(cfg['model'], n_out=len(stats['target_lo']),
-                         n_freq=len(stats['f_hz'])).to(device)
-    model.load_state_dict(ckpt['model'])
-    model.eval()
-    return cfg, stats, model, device
 
 
 def main() -> int:

@@ -1,7 +1,7 @@
 """Compare RMS and arithmetic mean absolute Jacobian using saved derivatives."""
 import argparse
 import csv
-import hashlib
+from ._common import sha
 import json
 import time
 from datetime import datetime, timezone
@@ -26,14 +26,6 @@ def metrics(j,f):
             'rms_points':np.sqrt(np.mean(mag**2,axis=(0,1))),
             'mean_trapezoid':np.mean(np.trapezoid(mag,x=f,axis=0)/span,axis=0),
             'mean_points':np.mean(mag,axis=(0,1))}
-
-
-def sha(path):
-    h=hashlib.sha256()
-    with open(path,'rb') as f:
-        for b in iter(lambda:f.read(1024*1024),b''):
-            h.update(b)
-    return h.hexdigest()
 
 
 def main():

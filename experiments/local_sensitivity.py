@@ -2,7 +2,7 @@
 from pipeline import _threads  # noqa: F401
 import argparse
 import csv
-import hashlib
+from ._common import sha
 import json
 import time
 from datetime import datetime, timezone
@@ -19,14 +19,6 @@ from tools.build_cache import parse_file
 ROOT=Path(__file__).resolve().parents[1]
 CHANNELS=('S11','S21','S22')
 GROUPS=('diagonal','near','cross','ports','Q')
-
-
-def sha(path):
-    h=hashlib.sha256()
-    with open(path,'rb') as stream:
-        for chunk in iter(lambda:stream.read(1024*1024),b''):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def names_and_groups():

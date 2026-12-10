@@ -16,18 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
+from .forward import omega_of
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import case02_reference as ref  # noqa: E402
 
 CHANNELS = ('ReS11', 'ImS11', 'ReS21', 'ImS21', 'ReS22', 'ImS22')
-
-
-def omega_of(f_hz: np.ndarray) -> np.ndarray:
-    """Нормированная низкочастотная переменная W = (f/f0 - f0/f)/FBW."""
-    f_hz = np.asarray(f_hz, dtype=np.float64)
-    fbw = ref.BW_HZ / ref.F0_HZ
-    return (f_hz / ref.F0_HZ - ref.F0_HZ / f_hz) / fbw
 
 
 def deembed(S: np.ndarray, f_hz: np.ndarray, block: int = 20000) -> np.ndarray:

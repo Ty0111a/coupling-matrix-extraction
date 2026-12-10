@@ -1,6 +1,6 @@
 """Run the protocol series. No work occurs on import."""
 import argparse
-import hashlib
+from ._common import sha as digest
 import json
 import os
 import platform
@@ -16,14 +16,6 @@ from pipeline.protocol_worker import atomic_json
 
 METHODS = ('regressor','trf','lbfgsb','lsrtde','regressor_trf','regressor_lbfgsb')
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def digest(path):
-    h=hashlib.sha256()
-    with open(path,'rb') as f:
-        for chunk in iter(lambda: f.read(1024*1024),b''):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def select_files(synth, em, excluded):
