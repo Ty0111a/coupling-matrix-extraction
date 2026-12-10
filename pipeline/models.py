@@ -338,3 +338,20 @@ def build(cfg: dict, n_out: int, n_freq: int) -> nn.Module:
     if name not in REGISTRY:
         raise KeyError(f'Неизвестная модель {name!r}; есть: {sorted(REGISTRY)}')
     return REGISTRY[name](n_out=n_out, n_freq=n_freq, **cfg)
+
+
+def encode(model: nn.Module, x: torch.Tensor) -> torch.Tensor:
+    """Признаки до регрессионной головы — контракт inference-time refinement.
+
+    Refinement замораживает ствол и дообучает только `head`, поэтому ему нужен
+    доступ к карте признаков. У `cnn`/`cnn_pool`/`cnn_attn` это `features`,
+    у `resnet` ствол разложен на `stem` + `stages`. Общий вход позволяет
+    прогонять refine на любой модели с такой парой «ствол + голова».
+    """
+    if hasattr(model, 'features'):
+        return model.features(x)
+    if hasattr(model, 'stem') and hasattr(model, 'stages'):
+        return model.stages(model.stem(x))
+    raise AttributeError(
+        f'{type(model).__name__}: нет ни .features, ни .stem+.stages — '
+        'refinement требует отдельный ствол и отдельную голову')

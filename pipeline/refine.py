@@ -18,7 +18,7 @@ import numpy as np
 import torch
 from scipy.stats import qmc
 
-from . import data, forward as fw
+from . import data, forward as fw, models
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -69,7 +69,7 @@ class Refinement:
     def _features(self, X: np.ndarray) -> torch.Tensor:
         with torch.no_grad():
             xb = torch.from_numpy(X).to(self.device)
-            feats = self.model.features(xb)
+            feats = models.encode(self.model, xb)
         return feats
 
     def _s_samples(self, zs: np.ndarray) -> np.ndarray:
