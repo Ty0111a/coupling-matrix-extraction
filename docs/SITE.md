@@ -157,6 +157,12 @@ Pages не отдаёт кастомные заголовки, значит `Sha
 с подпути `/site/` (как на project page). Отдельно проверены форматы: 2001
 точка на другой сетке (NMAE 0.062 %, восстановление на исходной сетке) и
 запись `MA` и `DB` в заголовке (те же числа, что `RI`). Ошибок страницы нет.
+
+Production-версия на Pages проверена отдельно (headless Chrome, живой URL):
+демо отрабатывает, `Q = 6633.6`, невязка `1.18e-6`, NMAE `0.034 %`, графики и
+матрица отрисованы, ошибок страницы нет. Заголовки отдачи: загрузчик ORT —
+`application/javascript`, `.wasm` — `application/wasm` (то есть переименование
+и патч MIME оправданы).
 `favicon.ico` заменён inline-иконкой, чтобы не было 404.
 
 ---
@@ -208,8 +214,11 @@ python tools/export_onnx.py --run weights/cnn_attn_200k
 
 `.github/workflows/pages.yml`: на push в `main` при изменениях `site/**` или
 `tools/export_onnx.py` — `actions/upload-pages-artifact` (path `site`) +
-`actions/deploy-pages`. Один ручной шаг владельца: Settings → Pages → Source =
-GitHub Actions.
+`actions/deploy-pages`.
+
+Pages для репозитория включён в режиме `build_type: workflow` (через API
+`POST /repos/{owner}/{repo}/pages`), источник — GitHub Actions. Повторно
+включать не нужно; после пуша деплой идёт сам.
 
 Все пути относительные (`./`), поэтому сайт работает и на project page
 `/coupling-matrix-extraction/`, и с любого подпути; проверено на `/site/`.
