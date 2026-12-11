@@ -38,6 +38,8 @@ weights/*
 *.pth
 *.ckpt
 *.onnx
+# ...кроме модели, вшитой в статику сайта (site/model/cnn_attn.onnx)
+!site/model/*.onnx
 
 # Крупные массивы внутри results/ (метрики и графики остаются в репозитории)
 results/**/*.npz

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Восстановление матрицы связи 12-резонаторного СВЧ-фильтра по S-параметрам: сеть cnn_attn и уточнение TRF в браузере.">
+<title>Матрица связи СВЧ-фильтра — расчёт в браузере</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="head">
+    <h1>Матрица связи СВЧ-фильтра по S-параметрам</h1>
+    <p class="lead">12-резонаторный полосно-пропускающий фильтр Ku-диапазона.
+      По отклику находятся 29 элементов матрицы связи и ненагруженная добротность Q:
+      сеть <code>cnn_attn</code> даёт старт, уточнение TRF подгоняет параметры по невязке отклика.</p>
+    <p class="hint">de-embed включён · сетка модели 256 точек · TRF 100 шагов ·
+      расчёт целиком в браузере, файлы никуда не отправляются</p>
+  </header>
+
+  <section class="card">
+    <div class="drop" id="drop">
+      <p class="drop-title">Перетащите сюда <code>.s2p</code> или <code>.zip</code></p>
+      <p class="muted">2-портовый Touchstone, 9 колонок; метки M/Q в шапке необязательны</p>
+      <div class="row center">
+        <button class="btn primary" id="pick" type="button">Выбрать файлы</button>
+        <button class="btn" id="demo" type="button">Попробовать на демо</button>
+      </div>
+      <input type="file" id="file" multiple accept=".s2p,.zip" hidden>
+      <p class="note" id="notice"></p>
+    </div>
+  </section>
+
+  <section class="card hidden" id="progressCard">
+    <div class="row between">
+      <span id="progressText" class="progress-text">…</span>
+      <button class="btn small" id="cancel" type="button">Отмена</button>
+    </div>
+    <div class="bar"><div class="bar-fill" id="bar"></div></div>
+  </section>
+
+  <section class="hidden" id="results">
+    <div class="card">
+      <h2>Сводка</h2>
+      <div class="stats" id="stats"></div>
+      <div class="row" id="batchActions">
+        <button class="btn" id="zip" type="button">Скачать ZIP со всеми результатами</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="tableCard">
+      <h2>Файлы</h2>
+      <div class="table-wrap">
+        <table id="table">
+          <thead>
+            <tr>
+              <th>файл</th>
+              <th class="num">Q</th>
+              <th class="num">невязка до</th>
+              <th class="num">невязка после</th>
+              <th class="num">|S|-MAE</th>
+              <th class="num">NMAE</th>
+              <th>статус</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="detail"></div>
+  </section>
+
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
